@@ -1,0 +1,17 @@
+{
+  "name": "Little Things — Editorial Lifestyle Scrapbook",
+  "short_name": "Little Things",
+  "description": "A calm editorial lifestyle scrapbook with moodboards, original Web Audio synth music, daily quotes, eight cozy mini-games, paper journal, and Hinglish support.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#C99B8E",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

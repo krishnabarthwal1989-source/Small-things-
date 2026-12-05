@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Little Things">
+  <rect width="64" height="64" rx="18" fill="#FAF7F2" />
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#F8E8EE" stroke="#C99B8E" stroke-width="2" />
+  <path d="M32 46.5c-.6 0-1.2-.2-1.7-.7C22.4 38.7 18 34.4 18 28.4c0-4.7 3.7-8.4 8.3-8.4 2.5 0 4.8 1.2 5.7 3.1.9-1.9 3.2-3.1 5.7-3.1 4.6 0 8.3 3.7 8.3 8.4 0 6-4.4 10.3-12.3 17.4-.5.5-1.1.7-1.7.7Z" fill="#C99B8E" />
+  <circle cx="45" cy="18" r="3" fill="#E8F0E8" stroke="#C99B8E" stroke-width="1.5" />
+</svg>

@@ -1,6 +1,6 @@
 {
   "name": "Little Things",
-  "description": "A calm, editorial lifestyle scrapbook, moodboard, simulated music corner, daily quotes, cozy mini-games, and paper journal with multilingual Hinglish support and Mochi the companion pup.",
+  "description": "A calm editorial lifestyle scrapbook with moodboards, original Web Audio synth music, daily quotes, eight cozy mini-games, paper journal, and Hinglish support.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

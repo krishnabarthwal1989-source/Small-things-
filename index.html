@@ -4,11 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Little Things — Editorial Lifestyle Scrapbook</title>
-  <meta name="description" content="A calm, editorial lifestyle scrapbook, moodboard, original Web Audio synth music corner, daily quotes, eight cozy mini-games, and paper journal with multilingual Hinglish support and Mochi the companion pup." />
+  <meta name="description" content="A calm editorial lifestyle scrapbook with moodboards, original Web Audio synth music, daily quotes, eight cozy mini-games, paper journal, and Hinglish support." />
+  <meta name="author" content="Little Things" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#C99B8E" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta property="og:site_name" content="Little Things" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Little Things — Editorial Lifestyle Scrapbook" />
-  <meta property="og:description" content="A calm, editorial lifestyle scrapbook, moodboard, original Web Audio synth music corner, daily quotes, eight cozy mini-games, and paper journal with multilingual Hinglish support and Mochi the companion pup." />
+  <meta property="og:description" content="A calm editorial lifestyle scrapbook with moodboards, original Web Audio synth music, daily quotes, eight cozy mini-games, paper journal, and Hinglish support." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Little Things — Editorial Lifestyle Scrapbook" />
+  <meta name="twitter:description" content="A calm editorial lifestyle scrapbook with moodboards, original Web Audio synth music, daily quotes, eight cozy mini-games, paper journal, and Hinglish support." />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Little Things",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "All",
+      "description": "A calm editorial lifestyle scrapbook with moodboards, original Web Audio synth music, daily quotes, eight cozy mini-games, paper journal, and Hinglish support.",
+      "inLanguage": ["en", "en-IN", "hi", "es", "fr"],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
@@ -2752,6 +2777,29 @@
       touch-action: none;
     }
 
+    .noscript-banner {
+      max-width: 640px;
+      margin: 4rem auto;
+      padding: 2rem;
+      background: var(--paper);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .noscript-banner h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .noscript-banner p {
+      color: var(--muted-strong);
+      line-height: 1.65;
+    }
+
     /* ==========================================================================
        PREFERS-REDUCED-MOTION COMPLIANCE
        ========================================================================== */
@@ -2769,6 +2817,13 @@
 </head>
 <body>
   <a href="#app-main" class="skip-link" id="skip-link">Skip to content</a>
+
+  <noscript>
+    <div class="noscript-banner" role="alert">
+      <h1>Little Things needs JavaScript enabled</h1>
+      <p>Your quiet editorial scrapbook, moodboard, Web Audio synth music corner, eight cozy mini-games, and paper journal run right in your browser. Please enable JavaScript and reload to step inside.</p>
+    </div>
+  </noscript>
 
   <!-- Ambient Floating Pastel Orbs (pointer-events: none) -->
   <div class="orb-stage" aria-hidden="true">
@@ -4398,12 +4453,18 @@
       };
 
       /* ========================================================================
-         3A. VALIDATED LOCAL STORAGE PERSISTENCE (4 STRICT CATEGORIES ONLY)
-         1. Theme & Language  2. Audio Preferences  3. Favourites  4. Journal Draft
-         Gracefully handles unavailable, blocked, full, or corrupted storage.
+         3A. VALIDATED LOCAL STORAGE PERSISTENCE (4 EXACT KEYS ONLY)
+         littlethings.favorites | littlethings.lang | littlethings.theme | littlethings.journal
+         Safely migrates legacy lt.v1.* entries when present; never persists audio prefs.
          ======================================================================== */
       const StorageService = (() => {
         const KEYS = {
+          favorites: 'littlethings.favorites',
+          lang: 'littlethings.lang',
+          theme: 'littlethings.theme',
+          journal: 'littlethings.journal'
+        };
+        const LEGACY_KEYS = {
           prefs: 'lt.v1.prefs',
           audio: 'lt.v1.audio',
           favourites: 'lt.v1.favourites',
@@ -4426,12 +4487,46 @@
           return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
         }
 
-        function safeReadJSON(key) {
+        function safeReadRaw(key) {
           const store = getStorage();
           if (!store) return null;
           try {
             const raw = store.getItem(key);
-            if (raw === null || raw === undefined || raw === '') return null;
+            return raw === null || raw === undefined || raw === '' ? null : raw;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function safeReadString(key) {
+          const raw = safeReadRaw(key);
+          if (raw === null) return null;
+          if (raw.startsWith('"') && raw.endsWith('"')) {
+            try {
+              const parsed = JSON.parse(raw);
+              return typeof parsed === 'string' ? parsed : null;
+            } catch (_) {
+              return null;
+            }
+          }
+          return raw;
+        }
+
+        function safeWriteString(key, value) {
+          const store = getStorage();
+          if (!store) return false;
+          try {
+            store.setItem(key, String(value));
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function safeReadJSON(key) {
+          const raw = safeReadRaw(key);
+          if (raw === null) return null;
+          try {
             return JSON.parse(raw);
           } catch (_) {
             return null;
@@ -4449,6 +4544,14 @@
           }
         }
 
+        function safeRemove(key) {
+          const store = getStorage();
+          if (!store) return;
+          try {
+            store.removeItem(key);
+          } catch (_) {}
+        }
+
         function catalogHasFavourite(type, id) {
           if (type === 'photo') return Array.isArray(SITE_DATA.moodboard) && SITE_DATA.moodboard.some((p) => p.id === id);
           if (type === 'track') return Array.isArray(SITE_DATA.tracks) && SITE_DATA.tracks.some((t) => t.id === id);
@@ -4456,85 +4559,87 @@
           return false;
         }
 
+        function hydrateFavoritesList(state, list) {
+          if (!Array.isArray(list)) return false;
+          state.favourites.clear();
+          const limit = Math.min(list.length, 100);
+          for (let i = 0; i < limit; i++) {
+            const entry = list[i];
+            if (!isPlainObject(entry)) continue;
+            const type = typeof entry.type === 'string' ? entry.type : '';
+            const id = typeof entry.id === 'string' ? entry.id.trim() : '';
+            const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, 160) : '';
+            if (!ALLOWED_FAV_TYPES.has(type) || !id || !title) continue;
+            if (!catalogHasFavourite(type, id)) continue;
+            const subtitle = typeof entry.subtitle === 'string' ? entry.subtitle.slice(0, 160) : '';
+            const route = DEFAULT_ROUTE_BY_TYPE[type];
+            const key = `${type}:${id}`;
+            state.favourites.set(key, { key, type, id, title, subtitle, route });
+          }
+          return true;
+        }
+
         function hydrate(state) {
-          // 1. Theme & Language Preferences
-          const prefs = safeReadJSON(KEYS.prefs);
-          if (isPlainObject(prefs)) {
-            if (typeof prefs.themeId === 'string' && SITE_DATA.themes.some((t) => t.id === prefs.themeId)) {
-              state.themeId = prefs.themeId;
-            }
-            if (typeof prefs.lang === 'string' && Object.prototype.hasOwnProperty.call(SITE_DATA.i18n, prefs.lang)) {
-              state.lang = prefs.lang;
+          const legacyPrefs = safeReadJSON(LEGACY_KEYS.prefs);
+
+          // 1. Theme (littlethings.theme, with safe legacy migration)
+          const savedTheme = safeReadString(KEYS.theme);
+          if (typeof savedTheme === 'string' && SITE_DATA.themes.some((t) => t.id === savedTheme)) {
+            state.themeId = savedTheme;
+          } else if (isPlainObject(legacyPrefs) && typeof legacyPrefs.themeId === 'string' && SITE_DATA.themes.some((t) => t.id === legacyPrefs.themeId)) {
+            state.themeId = legacyPrefs.themeId;
+            safeWriteString(KEYS.theme, state.themeId);
+          }
+
+          // 2. Language (littlethings.lang, with safe legacy migration)
+          const savedLang = safeReadString(KEYS.lang);
+          if (typeof savedLang === 'string' && Object.prototype.hasOwnProperty.call(SITE_DATA.i18n, savedLang)) {
+            state.lang = savedLang;
+          } else if (isPlainObject(legacyPrefs) && typeof legacyPrefs.lang === 'string' && Object.prototype.hasOwnProperty.call(SITE_DATA.i18n, legacyPrefs.lang)) {
+            state.lang = legacyPrefs.lang;
+            safeWriteString(KEYS.lang, state.lang);
+          }
+
+          // 3. Favorites (littlethings.favorites, with safe legacy migration)
+          const savedFavs = safeReadJSON(KEYS.favorites);
+          if (Array.isArray(savedFavs)) {
+            hydrateFavoritesList(state, savedFavs);
+          } else {
+            const legacyFavs = safeReadJSON(LEGACY_KEYS.favourites);
+            if (Array.isArray(legacyFavs) && hydrateFavoritesList(state, legacyFavs)) {
+              saveFavourites();
             }
           }
 
-          // 2. Audio Preferences
-          const audio = safeReadJSON(KEYS.audio);
-          if (isPlainObject(audio)) {
-            if (typeof audio.audioVolume === 'number' && Number.isFinite(audio.audioVolume)) {
-              state.audioVolume = Math.max(0, Math.min(1, audio.audioVolume));
+          // 4. Journal Draft (littlethings.journal, with safe legacy migration)
+          const savedJournal = safeReadJSON(KEYS.journal);
+          const journalSource = isPlainObject(savedJournal) ? savedJournal : safeReadJSON(LEGACY_KEYS.journal);
+          const migratedJournal = !isPlainObject(savedJournal) && isPlainObject(journalSource);
+          if (isPlainObject(journalSource)) {
+            if (typeof journalSource.title === 'string') {
+              state.journalDraft.title = journalSource.title.slice(0, 200);
             }
-            if (typeof audio.audioMuted === 'boolean') {
-              state.audioMuted = audio.audioMuted;
+            if (typeof journalSource.body === 'string') {
+              state.journalDraft.body = journalSource.body.slice(0, 20000);
             }
-            if (typeof audio.crackleEnabled === 'boolean') {
-              state.crackleEnabled = audio.crackleEnabled;
-            }
-            if (typeof audio.gameSoundEnabled === 'boolean') {
-              state.gameSoundEnabled = audio.gameSoundEnabled;
-            }
-            if (typeof audio.activeTrackId === 'string' && SITE_DATA.tracks.some((t) => t.id === audio.activeTrackId)) {
-              state.activeTrackId = audio.activeTrackId;
+            if (migratedJournal) {
+              saveJournal();
             }
           }
 
-          // 3. Saved Favourites (photos, tracks, quotes)
-          const favs = safeReadJSON(KEYS.favourites);
-          if (Array.isArray(favs)) {
-            state.favourites.clear();
-            const limit = Math.min(favs.length, 100);
-            for (let i = 0; i < limit; i++) {
-              const entry = favs[i];
-              if (!isPlainObject(entry)) continue;
-              const type = typeof entry.type === 'string' ? entry.type : '';
-              const id = typeof entry.id === 'string' ? entry.id.trim() : '';
-              const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, 160) : '';
-              if (!ALLOWED_FAV_TYPES.has(type) || !id || !title) continue;
-              if (!catalogHasFavourite(type, id)) continue;
-              const subtitle = typeof entry.subtitle === 'string' ? entry.subtitle.slice(0, 160) : '';
-              const route = DEFAULT_ROUTE_BY_TYPE[type];
-              const key = `${type}:${id}`;
-              state.favourites.set(key, { key, type, id, title, subtitle, route });
-            }
-          }
-
-          // 4. Journal Draft
-          const journal = safeReadJSON(KEYS.journal);
-          if (isPlainObject(journal)) {
-            if (typeof journal.title === 'string') {
-              state.journalDraft.title = journal.title.slice(0, 200);
-            }
-            if (typeof journal.body === 'string') {
-              state.journalDraft.body = journal.body.slice(0, 20000);
-            }
-          }
+          // Remove deprecated legacy keys (including deprecated audio-preference storage)
+          safeRemove(LEGACY_KEYS.prefs);
+          safeRemove(LEGACY_KEYS.audio);
+          safeRemove(LEGACY_KEYS.favourites);
+          safeRemove(LEGACY_KEYS.journal);
         }
 
-        function savePrefs() {
-          safeWriteJSON(KEYS.prefs, {
-            themeId: AppState.themeId,
-            lang: AppState.lang
-          });
+        function saveTheme() {
+          safeWriteString(KEYS.theme, AppState.themeId);
         }
 
-        function saveAudio() {
-          safeWriteJSON(KEYS.audio, {
-            audioVolume: AppState.audioVolume,
-            audioMuted: AppState.audioMuted,
-            crackleEnabled: AppState.crackleEnabled,
-            gameSoundEnabled: AppState.gameSoundEnabled,
-            activeTrackId: AppState.activeTrackId
-          });
+        function saveLang() {
+          safeWriteString(KEYS.lang, AppState.lang);
         }
 
         function saveFavourites() {
@@ -4545,7 +4650,7 @@
             subtitle: item.subtitle || '',
             route: item.route || DEFAULT_ROUTE_BY_TYPE[item.type] || 'home'
           }));
-          safeWriteJSON(KEYS.favourites, list);
+          safeWriteJSON(KEYS.favorites, list);
         }
 
         function saveJournal() {
@@ -4570,8 +4675,8 @@
 
         return {
           hydrate,
-          savePrefs,
-          saveAudio,
+          saveTheme,
+          saveLang,
           saveFavourites,
           saveJournal,
           scheduleJournalSave,
@@ -4723,7 +4828,6 @@
           const clamped = Math.max(0, Math.min(1, Number(value)));
           if (!Number.isFinite(clamped)) return;
           AppState.audioVolume = clamped;
-          StorageService.saveAudio();
           if (ctx && masterGain) {
             masterGain.gain.setTargetAtTime(effectiveGain(), ctx.currentTime, 0.04);
           }
@@ -4735,7 +4839,6 @@
 
         function setMuted(muted) {
           AppState.audioMuted = Boolean(muted);
-          StorageService.saveAudio();
           if (ctx && masterGain) {
             masterGain.gain.setTargetAtTime(effectiveGain(), ctx.currentTime, 0.04);
           }
@@ -4801,7 +4904,6 @@
 
         function setCrackle(enabled) {
           AppState.crackleEnabled = Boolean(enabled);
-          StorageService.saveAudio();
           if (AppState.crackleEnabled && isPlaying) startCrackle();
           else stopCrackle(false);
         }
@@ -5148,7 +5250,6 @@
           isPlaying = true;
           AppState.activeTrackId = valid.id;
           AppState.isTrackPlaying = true;
-          StorageService.saveAudio();
 
           // Optional user-provided royalty-free external MP3 URL with automatic synth fallback
           const externalUrl = typeof valid.src === 'string' ? valid.src.trim() : '';
@@ -6759,7 +6860,6 @@
           });
           soundBtn.addEventListener('click', () => {
             AppState.gameSoundEnabled = !AppState.gameSoundEnabled;
-            StorageService.saveAudio();
             soundBtn.setAttribute('aria-pressed', String(AppState.gameSoundEnabled));
             soundBtn.textContent = AppState.gameSoundEnabled ? 'Sound: On' : 'Sound: Off';
             if (AppState.gameSoundEnabled) AudioEngine.playSound('click');
@@ -9089,7 +9189,7 @@
         function applyTheme(themeId, announce = false) {
           const theme = SITE_DATA.themes.find((t) => t.id === themeId) || SITE_DATA.themes[0];
           AppState.themeId = theme.id;
-          if (announce) StorageService.savePrefs();
+          if (announce) StorageService.saveTheme();
           const root = document.documentElement;
           for (const [prop, val] of Object.entries(theme.vars)) {
             root.style.setProperty(prop, val);
@@ -9130,7 +9230,7 @@
         function setLanguage(code) {
           if (!SITE_DATA.i18n[code] || AppState.lang === code) return;
           AppState.lang = code;
-          StorageService.savePrefs();
+          StorageService.saveLang();
           document.documentElement.lang = code === 'hinglish' ? 'en-IN' : code;
           $$('.lang-btn', langPicker).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === code)));
           updateChromeCopy();
