@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Little Things — Editorial Lifestyle Scrapbook</title>
-  <meta name="description" content="A calm, editorial lifestyle scrapbook, moodboard, simulated music corner, daily quotes, cozy mini-games, and paper journal with multilingual Hinglish support and Mochi the companion pup." />
+  <meta name="description" content="A calm, editorial lifestyle scrapbook, moodboard, original Web Audio synth music corner, daily quotes, eight cozy mini-games, and paper journal with multilingual Hinglish support and Mochi the companion pup." />
   <meta property="og:title" content="Little Things — Editorial Lifestyle Scrapbook" />
-  <meta property="og:description" content="A calm, editorial lifestyle scrapbook, moodboard, simulated music corner, daily quotes, cozy mini-games, and paper journal with multilingual Hinglish support and Mochi the companion pup." />
+  <meta property="og:description" content="A calm, editorial lifestyle scrapbook, moodboard, original Web Audio synth music corner, daily quotes, eight cozy mini-games, and paper journal with multilingual Hinglish support and Mochi the companion pup." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2312,6 +2312,447 @@
     }
 
     /* ==========================================================================
+       v2 — REAL SYNTH PLAYER, VOLUME/CRACKLE CONTROLS & PLAYLIST PICKS
+       ========================================================================== */
+    .music-player-v2 {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      margin-bottom: var(--space-6);
+    }
+
+    .player-top-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--space-5);
+      align-items: center;
+    }
+
+    .player-transport {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .player-bottom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .player-audio-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .volume-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: var(--text-xs);
+      color: var(--muted-strong);
+    }
+
+    .volume-slider {
+      width: 108px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .eq-live {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+      padding: 0 0.25rem;
+    }
+
+    .eq-live span {
+      width: 4px;
+      height: 4px;
+      border-radius: 3px;
+      background: var(--accent);
+      transition: height 75ms linear;
+      will-change: height;
+    }
+
+    .track-source-label {
+      font-size: var(--text-xs);
+      color: var(--muted-strong);
+    }
+
+    .playlist-picks-section {
+      margin-top: var(--space-7);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .playlist-picks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    .pick-card {
+      padding: var(--space-4) var(--space-5);
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .pick-card__title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .pick-card__note {
+      font-size: var(--text-xs);
+      color: var(--muted-strong);
+    }
+
+    @media (max-width: 860px) {
+      .player-top-row { grid-template-columns: 1fr; gap: var(--space-4); }
+      .playlist-picks-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ==========================================================================
+       v2 — EIGHT-GAME HUB & SHARED GAME SHELL
+       ========================================================================== */
+    .games-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+    }
+
+    .game-select-card {
+      text-align: left;
+      padding: var(--space-5);
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-3);
+      min-height: 184px;
+      transition: transform var(--dur-med) var(--ease-editorial), box-shadow var(--dur-med) ease, border-color var(--dur-fast) ease;
+    }
+
+    @media (hover: hover) {
+      .game-select-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lift);
+        border-color: var(--accent);
+      }
+    }
+
+    .game-select-card__emoji { font-size: 2rem; line-height: 1; }
+    .game-select-card__title { font-family: var(--font-display); font-size: 1.45rem; }
+    .game-select-card__desc { font-size: var(--text-xs); color: var(--muted-strong); line-height: 1.45; }
+    .game-select-card__best { font-size: var(--text-xs); color: var(--accent); font-weight: 500; }
+
+    .game-shell-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      margin-bottom: var(--space-5);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .game-shell-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+    }
+
+    .game-shell-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .game-intro-box,
+    .game-over-box {
+      max-width: 520px;
+      margin: var(--space-4) auto;
+      padding: var(--space-6) var(--space-5);
+      border-radius: var(--radius-xl);
+      background: var(--cream);
+      border: 1px solid var(--hairline);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .game-status-banner {
+      text-align: center;
+      font-size: var(--text-sm);
+      color: var(--muted-strong);
+      min-height: 24px;
+      margin-bottom: var(--space-4);
+    }
+
+    @media (max-width: 1040px) {
+      .games-hub-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .games-hub-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Game 3 — Tic-Tac-Toe */
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      max-width: 336px;
+      margin: 0 auto;
+    }
+
+    .ttt-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 84px;
+      border-radius: var(--radius-lg);
+      background: var(--cream);
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--font-display);
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--dur-fast) var(--ease-editorial), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+
+    .ttt-cell:disabled { cursor: default; }
+    .ttt-cell--win {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: scale(1.03);
+    }
+
+    /* Game 4 — Pastel Simon (Color Echo) */
+    .simon-board {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .simon-pad {
+      aspect-ratio: 1 / 1;
+      min-height: 120px;
+      border-radius: var(--radius-xl);
+      border: 2px solid rgba(45, 42, 46, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--ink);
+      box-shadow: var(--shadow-soft);
+      transition: transform 140ms var(--ease-editorial), filter 140ms ease, box-shadow 140ms ease;
+    }
+
+    .simon-pad--rose { background: #F5D2DC; }
+    .simon-pad--sage { background: #D3E6D4; }
+    .simon-pad--peach { background: #F8DEC8; }
+    .simon-pad--lavender { background: #DFD6F3; }
+
+    .simon-pad.is-lit {
+      transform: scale(0.96);
+      filter: brightness(0.9) saturate(1.35);
+      box-shadow: 0 0 0 4px var(--accent), var(--shadow-lift);
+    }
+
+    /* Game 5 — Bubble Pop */
+    .bubble-arena {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      height: 360px;
+      margin: 0 auto;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--cream) 55%, var(--sage) 100%);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .bubble-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset -6px -8px 16px rgba(255, 255, 255, 0.55), 0 8px 18px rgba(132, 86, 102, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      will-change: transform, opacity;
+      transition: opacity 120ms ease;
+    }
+
+    .bubble-item.is-popped {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Game 6 — Rock Paper Scissors */
+    .rps-choices {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-4);
+      margin: var(--space-4) 0;
+    }
+
+    .rps-btn {
+      min-width: 108px;
+      min-height: 104px;
+      padding: var(--space-4);
+      border-radius: var(--radius-xl);
+      background: var(--cream);
+      border: 1px solid var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      transition: transform var(--dur-fast) var(--ease-editorial), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+    }
+
+    .rps-btn span:first-child { font-size: 2.1rem; line-height: 1; }
+    @media (hover: hover) {
+      .rps-btn:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); background: var(--accent-soft); }
+    }
+
+    .rps-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-4);
+      max-width: 460px;
+      margin: var(--space-4) auto;
+      padding: var(--space-5);
+      border-radius: var(--radius-xl);
+      background: var(--cream);
+      border: 1px solid var(--hairline);
+      text-align: center;
+    }
+
+    .rps-pick-emoji {
+      font-size: 2.8rem;
+      line-height: 1.1;
+      transition: transform 220ms var(--ease-editorial);
+    }
+
+    .rps-pick-emoji.is-shaking { animation: rpsBump 360ms ease-in-out; }
+    @keyframes rpsBump {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px) scale(1.08); }
+    }
+
+    /* Game 7 — Word Scramble */
+    .scramble-card {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-5);
+      border-radius: var(--radius-xl);
+      background: var(--cream);
+      border: 1px solid var(--hairline);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .scramble-letters {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+      letter-spacing: 0.22em;
+      font-weight: 600;
+      color: var(--ink);
+      text-transform: uppercase;
+      padding-left: 0.22em;
+    }
+
+    .scramble-form {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
+      width: 100%;
+    }
+
+    .scramble-input {
+      flex: 1;
+      min-width: 190px;
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper);
+      font-size: var(--text-base);
+    }
+
+    /* Game 8 — Catch the Hearts */
+    .catch-arena {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      height: 380px;
+      margin: 0 auto;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, var(--blush) 0%, var(--cream) 65%, var(--sage) 100%);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .catch-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* ==========================================================================
        PREFERS-REDUCED-MOTION COMPLIANCE
        ========================================================================== */
     @media (prefers-reduced-motion: reduce) {
@@ -2612,12 +3053,12 @@
             moodKicker: 'Visual Scrapbook',
             moodSub: 'Soft interiors, quiet nature, morning light, and slow rituals. Click any frame to open the lightbox.',
             cats: { All: 'All', Cozy: 'Cozy', Interiors: 'Interiors', Nature: 'Nature' },
-            musicTitle: 'Simulated Music Corner',
-            musicKicker: 'Vinyl & Slow Listening',
-            musicSub: 'Pick a mood, press play, and enjoy a gentle 30-second visual vinyl session.',
-            musicNotice: 'Simulated visual player — 30-second animated preview without audio playback.',
+            musicTitle: 'Music Corner',
+            musicKicker: 'Original Web Audio Synth',
+            musicSub: 'Six original compositions synthesised live in your browser with soft piano, music box, kalimba, and warm pads.',
+            musicNotice: 'Original sounds made by code, copyright-free.',
             musicMoods: { All: 'All', Cozy: 'Cozy', Dreamy: 'Dreamy', Happy: 'Happy', Calm: 'Calm' },
-            play: 'Play', pause: 'Pause', playingNow: 'Spinning preview', idlePlayer: 'Select any record below to spin a 30s preview',
+            play: 'Play', pause: 'Pause', playingNow: 'Playing live synth', idlePlayer: 'Choose a composition below to play original sound',
             inspTitle: 'Daily Inspiration',
             inspKicker: 'Words to Keep',
             inspSub: 'Small, grounded reflections collected like pressed flowers.',
@@ -2630,8 +3071,8 @@
             lovingHeading: 'Currently Loving',
             socialsHeading: 'Find me elsewhere',
             gamesTitle: 'Cozy Mini Games',
-            gamesKicker: 'Playful Pause',
-            gamesSub: 'Take a five-minute breather with a calm memory board or crack open a paper fortune.',
+            gamesKicker: 'Eight Playful Pauses',
+            gamesSub: 'Pick from eight calm, sound-enhanced mini games — from memory cards and minimax tic-tac-toe to bubble pop and heart catching.',
             tabMemory: 'Memory Match', tabCookie: 'Fortune Cookie',
             moves: 'Moves', elapsed: 'Time', bestScore: 'Best (Session)', newGame: 'New Game', reset: 'Reset',
             memoryWin: 'Wonderful! You matched every cozy pair.',
@@ -2684,12 +3125,12 @@
             moodKicker: 'Visual Scrapbook',
             moodSub: 'Dhoop wale kamre, chai ki chuski, phool aur sukoon. Kisi bhi photo par click karke bada dekho.',
             cats: { All: 'Sab Kuch', Cozy: 'Cozy', Interiors: 'Interiors', Nature: 'Nature' },
-            musicTitle: 'Simulated Music Kona',
-            musicKicker: 'Vinyl & Slow Vibes',
-            musicSub: 'Apna mood chuno, play dabao, aur 30-second ka pyaara visual vinyl preview enjoy karo.',
-            musicNotice: 'Yeh ek simulated visual player hai — bina sound ke 30-second animated preview.',
+            musicTitle: 'Music Kona',
+            musicKicker: 'Original Web Audio Synth',
+            musicSub: 'Chhah original compositions jo browser mein live code se bajti hain — soft piano, kalimba, music box aur warm pads.',
+            musicNotice: 'Original sounds made by code, copyright-free.',
             musicMoods: { All: 'Sab', Cozy: 'Cozy', Dreamy: 'Dreamy', Happy: 'Khush', Calm: 'Shant' },
-            play: 'Chalao', pause: 'Roko', playingNow: 'Vinyl ghoom raha hai', idlePlayer: 'Niche kisi bhi gaane par click karo 30s preview ke liye',
+            play: 'Chalao', pause: 'Roko', playingNow: 'Live synth baj raha hai', idlePlayer: 'Niche kisi bhi track par click karo original music sunne ke liye',
             inspTitle: 'Rozana Inspiration',
             inspKicker: 'Dil Ki Baatein',
             inspSub: 'Chhote aur sachaai bhare thoughts jo din ko halka bana dein.',
@@ -2702,8 +3143,8 @@
             lovingHeading: 'Abhi Dil Jeet Raha Hai',
             socialsHeading: 'Aur yahan milte hain',
             gamesTitle: 'Cozy Mini Games',
-            gamesKicker: 'Thoda Break Lo',
-            gamesSub: 'Paanch minute ka halka break — memory cards match karo ya fortune cookie todo.',
+            gamesKicker: 'Aath Pyaare Games',
+            gamesSub: 'Aath sukoon bhare games mein se chuno — memory match, tic-tac-toe, pastel simon, bubble pop, word scramble aur bhi bahut kuch!',
             tabMemory: 'Memory Match', tabCookie: 'Fortune Cookie',
             moves: 'Chaal', elapsed: 'Waqt', bestScore: 'Best (Session)', newGame: 'Naya Game', reset: 'Reset',
             memoryWin: 'Waah! Tumne saare cozy pairs match kar liye!',
@@ -2756,12 +3197,12 @@
             moodKicker: 'दृश्य स्क्रैपबुक',
             moodSub: 'सुबह की धूप, शांत कमरे और प्रकृति। बड़ी तस्वीर देखने के लिए किसी भी चित्र पर क्लिक करें।',
             cats: { All: 'सभी', Cozy: 'आरामदायक', Interiors: 'सज्जा', Nature: 'प्रकृति' },
-            musicTitle: 'सिम्युलेटेड संगीत कोना',
-            musicKicker: 'विनाइल प्रीव्यू',
-            musicSub: 'अपना मूड चुनें और 30 सेकंड के शांत विज़ुअल प्रीव्यू का आनंद लें।',
-            musicNotice: 'यह सिम्युलेटेड विज़ुअल प्लेयर है — बिना ऑडियो के 30 सेकंड का प्रीव्यू।',
+            musicTitle: 'संगीत कोना',
+            musicKicker: 'वेब ऑडियो सिंथ',
+            musicSub: 'ब्राउज़र में कोड से बनी छह मौलिक धुनों का आनंद लें।',
+            musicNotice: 'Original sounds made by code, copyright-free.',
             musicMoods: { All: 'सभी', Cozy: 'आरामदायक', Dreamy: 'स्वप्निल', Happy: 'प्रसन्न', Calm: 'शांत' },
-            play: 'चलाएं', pause: 'रोकें', playingNow: 'प्रीव्यू चल रहा है', idlePlayer: 'प्रीव्यू देखने के लिए नीचे कोई भी ट्रैक चुनें',
+            play: 'चलाएं', pause: 'रोकें', playingNow: 'लाइव संगीत चल रहा है', idlePlayer: 'सुनने के लिए नीचे कोई भी रचना चुनें',
             inspTitle: 'दैनिक प्रेरणा',
             inspKicker: 'सुंदर विचार',
             inspSub: 'दिल को सुकून देने वाले छोटे और सच्चे विचार।',
@@ -2828,12 +3269,12 @@
             moodKicker: 'Álbum Editorial',
             moodSub: 'Interiores cálidos, naturaleza serena y luz suave. Haz clic en cualquier foto para ampliarla.',
             cats: { All: 'Todo', Cozy: 'Acogedor', Interiors: 'Interiores', Nature: 'Naturaleza' },
-            musicTitle: 'Rincón Musical Simulado',
-            musicKicker: 'Vinilo Visual',
-            musicSub: 'Elige un estado de ánimo y disfruta de una vista previa animada de 30 segundos.',
-            musicNotice: 'Reproductor visual simulado — vista previa animada de 30 segundos sin audio.',
+            musicTitle: 'Rincón Musical',
+            musicKicker: 'Sintetizador Web Audio',
+            musicSub: 'Seis composiciones originales sintetizadas en vivo con piano suave, caja de música, kalimba y pads.',
+            musicNotice: 'Original sounds made by code, copyright-free.',
             musicMoods: { All: 'Todos', Cozy: 'Acogedor', Dreamy: 'Soñador', Happy: 'Alegre', Calm: 'Calma' },
-            play: 'Reproducir', pause: 'Pausar', playingNow: 'Girando vista previa', idlePlayer: 'Elige cualquier disco para ver la vista previa de 30s',
+            play: 'Reproducir', pause: 'Pausar', playingNow: 'Sonando en vivo', idlePlayer: 'Elige cualquier composición para escuchar música original',
             inspTitle: 'Inspiración Diaria',
             inspKicker: 'Palabras para Guardar',
             inspSub: 'Pequeñas reflexiones reunidas como flores secas.',
@@ -2900,12 +3341,12 @@
             moodKicker: 'Carnet Visuel',
             moodSub: 'Intérieurs doux, nature apaisante et lumière matinale. Cliquez sur une image pour l’agrandir.',
             cats: { All: 'Tout', Cozy: 'Cocooning', Interiors: 'Intérieurs', Nature: 'Nature' },
-            musicTitle: 'Coin Musique Simulé',
-            musicKicker: 'Vinyle & Douceur',
-            musicSub: 'Choisissez une ambiance et profitez d’un aperçu vinyle animé de 30 secondes.',
-            musicNotice: 'Lecteur visuel simulé — aperçu animé de 30 secondes sans audio.',
+            musicTitle: 'Coin Musique',
+            musicKicker: 'Synthétiseur Web Audio',
+            musicSub: 'Six compositions originales synthétisées en direct avec piano doux, boîte à musique, kalimba et nappes.',
+            musicNotice: 'Original sounds made by code, copyright-free.',
             musicMoods: { All: 'Tout', Cozy: 'Cocooning', Dreamy: 'Rêveur', Happy: 'Joyeux', Calm: 'Calme' },
-            play: 'Lire', pause: 'Pause', playingNow: 'Vinyle en rotation', idlePlayer: 'Sélectionnez un disque ci-dessous pour un aperçu de 30s',
+            play: 'Lire', pause: 'Pause', playingNow: 'Synthétiseur actif', idlePlayer: 'Choisissez une composition ci-dessous pour écouter',
             inspTitle: 'Inspiration du Jour',
             inspKicker: 'Mots à Garder',
             inspSub: 'De petites pensées recueillies comme des fleurs séchées.',
@@ -3029,11 +3470,11 @@
               fr: ['Voici la Galerie ! Filtrez les ambiances et cliquez sur une photo pour ouvrir la visionneuse.']
             },
             music: {
-              en: ['Welcome to the Music Corner! These records spin a calm 30-second visual preview — watch the vinyl turn.', 'Switch moods like Dreamy or Calm to match your pace.'],
-              hinglish: ['Music Kone mein aa gaye! Kisi bhi vinyl record par Play dabao — 30 second ka shant visual preview chalega.', 'Sirf ek gaana ek baar mein bajta hai, bilkul asli record player jaisa!'],
-              hi: ['संगीत कोने में आपका स्वागत है! 30 सेकंड का शांत विनाइल प्रीव्यू देखने के लिए किसी भी ट्रैक पर क्लिक करें।'],
-              es: ['¡Bienvenido al Rincón Musical! Pulsa reproducir para girar una vista previa de 30 segundos.'],
-              fr: ['Bienvenue au Coin Musique ! Lancez un disque pour un doux aperçu visuel de 30 secondes.']
+              en: ['Welcome to the Music Corner! Press Play for real original Web Audio synth tracks — try toggling the soft vinyl crackle too.', 'Six copyright-free compositions made by code, plus a live equalizer that dances to the sound.'],
+              hinglish: ['Music Kone mein aa gaye! Play dabao aur asli Web Audio synth tracks suno — halka vinyl crackle bhi on kar sakte ho!', 'Chheh original tracks bilkul code se bane hain, aur equalizer asli aawaz par naachta hai!'],
+              hi: ['संगीत कोने में आपका स्वागत है! 6 मूल वेब ऑडियो सिंथ ट्रैक सुनने के लिए प्ले दबाएँ और विनाइल क्रैकल आज़माएँ।'],
+              es: ['¡Bienvenido al Rincón Musical! Pulsa reproducir para escuchar 6 composiciones originales de sintetizador Web Audio.'],
+              fr: ['Bienvenue au Coin Musique ! Lancez l’une des 6 compositions originales Web Audio avec crépitement vinyle en option.']
             },
             inspiration: {
               en: ['Take a slow breath here. Tap New quote for fresh words, Copy to share, or Save to keep your favourites.', 'Every quote here is hand-picked to make your shoulders drop a little.'],
@@ -3050,11 +3491,11 @@
               fr: ['Voici notre carnet personnel avec ses polaroïds et nos coups de cœur du moment.']
             },
             games: {
-              en: ['Playtime! Match all 8 cozy pairs in Memory Match, or crack 5 Fortune Cookies for a heart confetti surprise!', 'I’ll cheer for you every time you find a match or crack a cookie!'],
-              hinglish: ['Khel ka waqt! Memory Match mein 8 cozy pairs dhoondo, ya 5 Fortune Cookies todo heart confetti reward ke liye!', 'Main yahin baith kar aapko cheer kar raha hoon!'],
-              hi: ['खेल का समय! मेमोरी मैच खेलें या 5 फ़ॉर्च्यून कुकी खोलकर दिलों का इनाम पाएं।'],
-              es: ['¡Hora de jugar! Empareja cartas en Memoria o abre 5 galletas de fortuna para ver corazones.'],
-              fr: ['Pause ludique ! Trouvez les 8 paires ou ouvrez 5 biscuits porte-bonheur pour une pluie de cœurs.']
+              en: ['Playtime! Pick from 8 cozy mini-games — Memory Match, Fortune Cookie, Tic-Tac-Toe, Pastel Simon, Bubble Pop, RPS, Word Scramble, and Catch the Hearts!', 'Every game has gentle synthesised sound effects and remembers your session best!'],
+              hinglish: ['Khel ka waqt! 8 pyaare mini-games mein se chuno — Memory Match, Tic-Tac-Toe, Pastel Simon, Bubble Pop, Word Scramble ya Catch the Hearts!', 'Main yahin baith kar aapko har score par cheer kar raha hoon!'],
+              hi: ['खेल का समय! 8 सुकून भरे मिनी-गेम में से चुनें और हल्के संगीत के साथ आनंद लें।'],
+              es: ['¡Hora de jugar! Elige entre 8 mini-juegos suaves con efectos de sonido originales.'],
+              fr: ['Pause ludique ! Choisissez parmi 8 mini-jeux apaisants avec effets sonores synthétisés.']
             },
             journal: {
               en: ['Warm lined paper awaits. Write freely — everything stays gently in this visit’s memory and previews live beside you.', 'Stuck on the first line? Tap "Add gentle prompt" for a soft nudge.'],
@@ -3087,8 +3528,8 @@
               route: 'music',
               src: 'https://images.unsplash.com/photo-1461784121038-f088ca1e7714?auto=format&fit=crop&w=800&q=80',
               alt: 'Warm vinyl turntable resting on a wooden shelf in soft daylight',
-              kicker: { en: '8 vinyl previews', hinglish: '8 vinyl tracks', hi: '8 ट्रैक', es: '8 discos', fr: '8 disques' },
-              desc: { en: 'Spin a simulated 30-second lo-fi and acoustic session.', hinglish: '30 second ka shant simulated vinyl session.', hi: '30 सेकंड का शांत विनाइल प्रीव्यू।', es: 'Gira una vista previa visual de 30s.', fr: 'Un doux aperçu vinyle de 30s.' }
+              kicker: { en: '6 original tracks', hinglish: '6 original tracks', hi: '6 मूल ट्रैक', es: '6 pistas', fr: '6 pistes' },
+              desc: { en: 'Play real synthesised piano, kalimba, and music box compositions.', hinglish: 'Asli Web Audio piano, kalimba aur music box tracks suno.', hi: 'असली वेब ऑडियो पियानो और म्यूज़िक बॉक्स धुनें सुनें।', es: 'Escucha composiciones originales creadas con Web Audio.', fr: 'Écoutez de vraies compositions originales en Web Audio.' }
             },
             {
               route: 'journal',
@@ -3339,56 +3780,192 @@
           }
         ],
 
-        /* Music Corner — 8 Curated Simulated Tracks with Individual Artwork */
+        /* Music Corner — 6 Original Web Audio Compositions (Optional MP3 src supported) */
         tracks: [
           {
-            id: 'tr-1', title: 'Chamomile Window', artist: 'Milo & Linen', album: 'Morning Notes',
-            moods: ['Cozy', 'Calm'], duration: 30, accent: '#D99BA8',
+            id: 'cozy-rain',
+            title: 'Cozy Rain',
+            mood: 'Cozy',
+            bpm: 74,
+            key: 'F Major',
+            instrument: 'soft-piano',
+            color: '#D99BA8',
+            src: '',
             coverSrc: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Soft pink dreamlike twilight atmosphere for Chamomile Window'
+            coverAlt: 'Soft pink twilight atmosphere for Cozy Rain',
+            chords: [
+              { beat: 0, notes: ['F3', 'A3', 'C4', 'E4'], dur: 4 },
+              { beat: 4, notes: ['D3', 'F3', 'A3', 'C4'], dur: 4 },
+              { beat: 8, notes: ['Bb2', 'D3', 'F3', 'A3'], dur: 4 },
+              { beat: 12, notes: ['C3', 'E3', 'G3', 'Bb3'], dur: 4 }
+            ],
+            melody: [
+              { beat: 0, note: 'A4', dur: 1.5 }, { beat: 1.5, note: 'G4', dur: 0.5 }, { beat: 2, note: 'F4', dur: 1.5 }, { beat: 3.5, note: 'C4', dur: 0.5 },
+              { beat: 4, note: 'D4', dur: 1.5 }, { beat: 5.5, note: 'F4', dur: 1 }, { beat: 6.5, note: 'A4', dur: 1.5 },
+              { beat: 8, note: 'G4', dur: 1 }, { beat: 9, note: 'F4', dur: 1 }, { beat: 10, note: 'D4', dur: 1.5 }, { beat: 11.5, note: 'F4', dur: 0.5 },
+              { beat: 12, note: 'G4', dur: 2 }, { beat: 14, note: 'E4', dur: 1 }, { beat: 15, note: 'G4', dur: 1 }
+            ]
           },
           {
-            id: 'tr-2', title: 'Paper Boats in Rain', artist: 'Sora K.', album: 'Slow Afternoons',
-            moods: ['Dreamy', 'Calm'], duration: 30, accent: '#A394C9',
-            coverSrc: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Soft starlit pastel mountain horizon for Paper Boats in Rain'
-          },
-          {
-            id: 'tr-3', title: 'Cardamom & Sunlight', artist: 'Aarav Rao', album: 'Veranda Tapes',
-            moods: ['Cozy', 'Happy'], duration: 30, accent: '#E2A284',
-            coverSrc: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Warm roasted coffee tones for Cardamom and Sunlight'
-          },
-          {
-            id: 'tr-4', title: 'Apricot Bicycle', artist: 'Clair de Midi', album: 'Postcards',
-            moods: ['Happy', 'Dreamy'], duration: 30, accent: '#D9B778',
-            coverSrc: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Warm golden lakeside horizon for Apricot Bicycle'
-          },
-          {
-            id: 'tr-5', title: 'Eucalyptus Breath', artist: 'Nora Vale', album: 'Botanical Studies',
-            moods: ['Calm'], duration: 30, accent: '#8FB092',
-            coverSrc: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Sunlit quiet forest canopy for Eucalyptus Breath'
-          },
-          {
-            id: 'tr-6', title: 'Blush Cassette', artist: 'June & Theo', album: 'Tape 04',
-            moods: ['Dreamy', 'Cozy'], duration: 30, accent: '#CE8FA0',
-            coverSrc: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Warm pastel musical light rays for Blush Cassette'
-          },
-          {
-            id: 'tr-7', title: 'Honey Toast Sunday', artist: 'The Quiet Trio', album: 'Kitchen Acoustics',
-            moods: ['Happy', 'Cozy'], duration: 30, accent: '#D6A46F',
+            id: 'sunday-morning',
+            title: 'Sunday Morning',
+            mood: 'Happy',
+            bpm: 96,
+            key: 'C Major',
+            instrument: 'kalimba',
+            color: '#E2A284',
+            src: '',
             coverSrc: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Warm sunlit breakfast table for Honey Toast Sunday'
+            coverAlt: 'Warm sunlit breakfast table for Sunday Morning',
+            chords: [
+              { beat: 0, notes: ['C3', 'G3', 'B3', 'E4'], dur: 4 },
+              { beat: 4, notes: ['A2', 'E3', 'G3', 'C4'], dur: 4 },
+              { beat: 8, notes: ['F3', 'A3', 'C4', 'E4'], dur: 4 },
+              { beat: 12, notes: ['G2', 'D3', 'G3', 'B3'], dur: 4 }
+            ],
+            melody: [
+              { beat: 0, note: 'E5', dur: 0.75 }, { beat: 1, note: 'G5', dur: 0.75 }, { beat: 2, note: 'C5', dur: 1 }, { beat: 3, note: 'D5', dur: 0.75 },
+              { beat: 4, note: 'E5', dur: 1 }, { beat: 5.5, note: 'C5', dur: 0.75 }, { beat: 6.5, note: 'A4', dur: 1.25 },
+              { beat: 8, note: 'A4', dur: 0.75 }, { beat: 9, note: 'C5', dur: 0.75 }, { beat: 10, note: 'F5', dur: 1 }, { beat: 11, note: 'E5', dur: 0.75 },
+              { beat: 12, note: 'D5', dur: 1.25 }, { beat: 13.5, note: 'B4', dur: 1 }, { beat: 15, note: 'D5', dur: 0.75 }
+            ]
           },
           {
-            id: 'tr-8', title: 'Moonlit Curtain', artist: 'Elowen', album: 'Lullaby Room',
-            moods: ['Dreamy', 'Calm'], duration: 30, accent: '#9B8EC2',
+            id: 'midnight-tea',
+            title: 'Midnight Tea',
+            mood: 'Calm',
+            bpm: 66,
+            key: 'D Minor',
+            instrument: 'warm-pad',
+            color: '#9B8EC2',
+            src: '',
+            coverSrc: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=500&q=80',
+            coverAlt: 'Starlit pastel mountain twilight for Midnight Tea',
+            chords: [
+              { beat: 0, notes: ['D3', 'F3', 'A3', 'C4'], dur: 4 },
+              { beat: 4, notes: ['Bb2', 'D3', 'F3', 'A3'], dur: 4 },
+              { beat: 8, notes: ['G2', 'Bb2', 'D3', 'F3'], dur: 4 },
+              { beat: 12, notes: ['A2', 'C3', 'E3', 'G3'], dur: 4 }
+            ],
+            melody: [
+              { beat: 0, note: 'A4', dur: 2 }, { beat: 2.5, note: 'F4', dur: 1.5 },
+              { beat: 4, note: 'D4', dur: 2 }, { beat: 6, note: 'F4', dur: 1 }, { beat: 7, note: 'G4', dur: 1 },
+              { beat: 8, note: 'A4', dur: 1.5 }, { beat: 10, note: 'G4', dur: 2 },
+              { beat: 12, note: 'E4', dur: 2.5 }, { beat: 14.5, note: 'G4', dur: 1.5 }
+            ]
+          },
+          {
+            id: 'music-box-dream',
+            title: 'Music Box Dream',
+            mood: 'Dreamy',
+            bpm: 84,
+            key: 'G Major',
+            instrument: 'music-box',
+            color: '#CE8FA0',
+            src: '',
             coverSrc: 'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=500&q=80',
-            coverAlt: 'Dreamy pastel twilight balloons for Moonlit Curtain'
+            coverAlt: 'Dreamy pastel twilight sky for Music Box Dream',
+            chords: [
+              { beat: 0, notes: ['G3', 'B3', 'D4'], dur: 4 },
+              { beat: 4, notes: ['E3', 'G3', 'B3'], dur: 4 },
+              { beat: 8, notes: ['C3', 'E3', 'G3', 'B3'], dur: 4 },
+              { beat: 12, notes: ['D3', 'F#3', 'A3', 'C4'], dur: 4 }
+            ],
+            melody: [
+              { beat: 0, note: 'B5', dur: 1 }, { beat: 1, note: 'D6', dur: 1 }, { beat: 2, note: 'G5', dur: 1 }, { beat: 3, note: 'A5', dur: 1 },
+              { beat: 4, note: 'B5', dur: 1.5 }, { beat: 5.5, note: 'G5', dur: 0.5 }, { beat: 6, note: 'E5', dur: 2 },
+              { beat: 8, note: 'E5', dur: 1 }, { beat: 9, note: 'G5', dur: 1 }, { beat: 10, note: 'B5', dur: 1 }, { beat: 11, note: 'A5', dur: 1 },
+              { beat: 12, note: 'F#5', dur: 1.5 }, { beat: 13.5, note: 'A5', dur: 1 }, { beat: 14.5, note: 'D5', dur: 1.5 }
+            ]
+          },
+          {
+            id: 'golden-hour',
+            title: 'Golden Hour',
+            mood: 'Dreamy',
+            bpm: 80,
+            key: 'Eb Major',
+            instrument: 'soft-piano',
+            color: '#D9B778',
+            src: '',
+            coverSrc: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=500&q=80',
+            coverAlt: 'Warm golden lakeside horizon for Golden Hour',
+            chords: [
+              { beat: 0, notes: ['Eb3', 'G3', 'Bb3', 'D4'], dur: 4 },
+              { beat: 4, notes: ['C3', 'Eb3', 'G3', 'Bb3'], dur: 4 },
+              { beat: 8, notes: ['Ab2', 'C3', 'Eb3', 'G3'], dur: 4 },
+              { beat: 12, notes: ['Bb2', 'D3', 'F3', 'Ab3'], dur: 4 }
+            ],
+            melody: [
+              { beat: 0, note: 'G4', dur: 1 }, { beat: 1, note: 'Bb4', dur: 1.5 }, { beat: 2.5, note: 'C5', dur: 1.5 },
+              { beat: 4, note: 'Bb4', dur: 1.5 }, { beat: 5.5, note: 'G4', dur: 1 }, { beat: 6.5, note: 'Eb4', dur: 1.5 },
+              { beat: 8, note: 'Ab4', dur: 1.5 }, { beat: 9.5, note: 'G4', dur: 1 }, { beat: 10.5, note: 'F4', dur: 1.5 },
+              { beat: 12, note: 'F4', dur: 1 }, { beat: 13, note: 'G4', dur: 1.5 }, { beat: 14.5, note: 'Bb4', dur: 1.5 }
+            ]
+          },
+          {
+            id: 'quiet-library',
+            title: 'Quiet Library',
+            mood: 'Calm',
+            bpm: 70,
+            key: 'A Minor',
+            instrument: 'warm-pad',
+            color: '#8FB092',
+            src: '',
+            coverSrc: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=500&q=80',
+            coverAlt: 'Sunlit quiet forest leaves for Quiet Library',
+            chords: [
+              { beat: 0, notes: ['A2', 'E3', 'G3', 'C4'], dur: 4 },
+              { beat: 4, notes: ['F2', 'C3', 'E3', 'A3'], dur: 4 },
+              { beat: 8, notes: ['D3', 'F3', 'A3', 'C4'], dur: 4 },
+              { beat: 12, notes: ['E3', 'G3', 'B3', 'D4'], dur: 4 }
+            ],
+            melody: [
+              { beat: 0, note: 'E4', dur: 1.5 }, { beat: 1.5, note: 'G4', dur: 1 }, { beat: 2.5, note: 'A4', dur: 1.5 },
+              { beat: 4, note: 'C5', dur: 2 }, { beat: 6, note: 'B4', dur: 1 }, { beat: 7, note: 'A4', dur: 1 },
+              { beat: 8, note: 'F4', dur: 1.5 }, { beat: 9.5, note: 'A4', dur: 1.5 }, { beat: 11, note: 'G4', dur: 1 },
+              { beat: 12, note: 'E4', dur: 2.5 }, { beat: 14.5, note: 'D4', dur: 1.5 }
+            ]
           }
+        ],
+
+        /* Separate External Playlist Picks — Text-Only Curated Recommendations */
+        playlistPicks: [
+          {
+            title: 'Rainy Afternoon Instrumentals',
+            mood: 'Cozy · Acoustic & Solo Piano',
+            note: 'Quiet instrumental albums to pair with a warm mug and open curtains.',
+            url: 'https://open.spotify.com'
+          },
+          {
+            title: 'Botanical Lo-Fi Reading Room',
+            mood: 'Calm · Focus & Soft Beats',
+            note: 'Gentle background listening curated for unhurried journaling sessions.',
+            url: 'https://music.youtube.com'
+          },
+          {
+            title: 'Sunday Porch Folk & Strings',
+            mood: 'Warm · Morning Sunlight',
+            note: 'Unhurried acoustic melodies for slow breakfasts and tidy rooms.',
+            url: 'https://bandcamp.com'
+          }
+        ],
+
+        /* Word Scramble Vocabulary (Data-Driven) */
+        words: [
+          { word: 'Tea', hint: 'Steeped warm leaves in a ceramic cup' },
+          { word: 'Blanket', hint: 'Soft woven layer for chilly afternoons' },
+          { word: 'Candle', hint: 'Warm flickering glow in a glass jar' },
+          { word: 'Sunset', hint: 'Peach and blush colours painted across evening clouds' },
+          { word: 'Cocoa', hint: 'Rich chocolate drink topped with gentle foam' },
+          { word: 'Flower', hint: 'Fresh botanical bloom placed in a bud vase' },
+          { word: 'Journal', hint: 'Lined cotton-paper pages for daily thoughts' },
+          { word: 'Meadow', hint: 'Quiet sunlit field filled with wildflowers' },
+          { word: 'Linen', hint: 'Airy natural fabric for curtains and bedding' },
+          { word: 'Breeze', hint: 'Soft moving air drifting through an open window' },
+          { word: 'Chai', hint: 'Spiced milk tea infused with ginger and cardamom' },
+          { word: 'Lantern', hint: 'Gentle warm lamp glowing softly at dusk' },
+          { word: 'Petal', hint: 'Delicate coloured leaf of a garden rose' },
+          { word: 'Cushion', hint: 'Plush pillow tucked in a reading nook' }
         ],
 
         /* Daily Inspiration — 24 Original Grounded Quotes */
@@ -3561,7 +4138,31 @@
         /* Games Configuration */
         gameConfig: {
           memoryPairs: ['☕', '🌸', '📖', '🕯️', '🥐', '🌿', '🌙', '🧸'],
-          fortuneRewardInterval: 5
+          fortuneRewardInterval: 5,
+          simonPads: [
+            { id: 0, label: 'Rose', note: 'C5', cls: 'simon-pad--rose' },
+            { id: 1, label: 'Sage', note: 'E5', cls: 'simon-pad--sage' },
+            { id: 2, label: 'Peach', note: 'G5', cls: 'simon-pad--peach' },
+            { id: 3, label: 'Lavender', note: 'A5', cls: 'simon-pad--lavender' }
+          ],
+          bubblePop: {
+            durationSec: 30,
+            maxActiveBubbles: 11,
+            palette: [
+              'rgba(245, 206, 218, 0.84)',
+              'rgba(213, 232, 215, 0.84)',
+              'rgba(248, 222, 198, 0.84)',
+              'rgba(222, 212, 244, 0.84)',
+              'rgba(244, 232, 196, 0.84)'
+            ]
+          },
+          rpsMatchWins: 3,
+          catchHearts: {
+            lives: 3,
+            maxObjects: 9,
+            basketWidth: 92,
+            basketHeight: 22
+          }
         }
       };
 
@@ -3768,18 +4369,738 @@
         vibeShuffledIndex: null, // null = today's deterministic daily default
         moodFilter: 'All',
         musicFilter: 'All',
-        activeTrackId: null,
+        activeTrackId: 'cozy-rain',
         isTrackPlaying: false,
+        trackProgress: 0, // 0..1 musical loop position
         trackElapsed: 0,
+        trackDuration: 16,
+        trackSourceMode: 'synth', // 'synth' | 'external'
+        audioVolume: 0.62,
+        audioMuted: false,
+        crackleEnabled: false,
+        gameSoundEnabled: true,
         quoteIndex: 0,
         gamesTab: 'memory',
+        activeGameId: null, // null = 8-game selection hub
         memoryBestMoves: null,
         cookiesOpened: 0,
         lastRewardedCookieCount: 0,
+        gameBestScores: {
+          simon: 0,
+          bubble: 0,
+          catch: 0,
+          scramble: 0,
+          rpsStreak: 0
+        },
         journalDraft: { title: '', body: '' },
         mochiCollapsed: false,
         mochiTipIndex: 0
       };
+
+      /* ========================================================================
+         3B. SHARED WEB AUDIO ENGINE (ORIGINAL SYNTHESIS + SCHEDULER + SFX)
+         Owned by AppController; shared cleanly by MusicModule & GamesModule.
+         ======================================================================== */
+      const AudioEngine = (() => {
+        let initialized = false;
+        let supported = true;
+        let ctx = null;
+        let masterGain = null;
+        let dryGain = null;
+        let wetGain = null;
+        let convolver = null;
+        let analyser = null;
+        let freqData = null;
+
+        // Crackle noise nodes
+        let crackleBuffer = null;
+        let crackleSource = null;
+        let crackleGain = null;
+
+        // Track playback & lookahead scheduler state
+        const activeSources = new Set();
+        let schedulerTimer = null;
+        let currentTrack = null;
+        let isPlaying = false;
+        let beatPos = 0;
+        let lastScheduleTime = 0;
+        let loopBeats = 16;
+        let onStateChangeCb = null;
+
+        // Optional external HTMLAudioElement fallback support
+        let extAudio = null;
+        let extMode = false;
+
+        // SFX anti-overlap cooldown timestamps
+        const lastSfxTime = new Map();
+
+        const NOTE_MAP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+        function noteToFreq(note) {
+          if (typeof note === 'number' && Number.isFinite(note) && note > 20) return note;
+          const m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(String(note || '').trim());
+          if (!m) return null;
+          let semitone = NOTE_MAP[m[1].toUpperCase()];
+          if (m[2] === '#') semitone += 1;
+          else if (m[2] === 'b') semitone -= 1;
+          const octave = parseInt(m[3], 10);
+          const midi = (octave + 1) * 12 + semitone;
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function createReverbImpulse(audioCtx, durationSec = 2.1, decay = 2.6) {
+          const rate = audioCtx.sampleRate;
+          const length = Math.floor(rate * durationSec);
+          const impulse = audioCtx.createBuffer(2, length, rate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = impulse.getChannelData(ch);
+            for (let i = 0; i < length; i++) {
+              const env = Math.pow(1 - i / length, decay);
+              data[i] = (Math.random() * 2 - 1) * env * 0.45;
+            }
+          }
+          return impulse;
+        }
+
+        function createCrackleBuffer(audioCtx) {
+          const rate = audioCtx.sampleRate;
+          const length = rate * 4;
+          const buf = audioCtx.createBuffer(1, length, rate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            let sample = (b0 + b1 + b2) * 0.12;
+            if (Math.random() < 0.00045) sample += (Math.random() * 2 - 1) * 0.55;
+            data[i] = sample;
+          }
+          return buf;
+        }
+
+        function effectiveGain() {
+          return AppState.audioMuted ? 0.0001 : Math.max(0.0001, AppState.audioVolume * 0.72);
+        }
+
+        function ensureGraph() {
+          if (ctx) return true;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) {
+            supported = false;
+            return false;
+          }
+          try {
+            ctx = new AudioCtx();
+            masterGain = ctx.createGain();
+            masterGain.gain.setValueAtTime(effectiveGain(), ctx.currentTime);
+
+            analyser = ctx.createAnalyser();
+            analyser.fftSize = 64;
+            analyser.smoothingTimeConstant = 0.78;
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+
+            dryGain = ctx.createGain();
+            dryGain.gain.setValueAtTime(0.76, ctx.currentTime);
+
+            wetGain = ctx.createGain();
+            wetGain.gain.setValueAtTime(0.32, ctx.currentTime);
+
+            convolver = ctx.createConvolver();
+            convolver.buffer = createReverbImpulse(ctx);
+
+            dryGain.connect(masterGain);
+            convolver.connect(wetGain);
+            wetGain.connect(masterGain);
+            masterGain.connect(analyser);
+            analyser.connect(ctx.destination);
+            return true;
+          } catch (_) {
+            supported = false;
+            return false;
+          }
+        }
+
+        function init() {
+          if (initialized) return;
+          initialized = true;
+          document.addEventListener('visibilitychange', handleVisibilityChange);
+        }
+
+        function unlock() {
+          init();
+          if (!ensureGraph()) return false;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return true;
+        }
+
+        function setVolume(value) {
+          const clamped = Math.max(0, Math.min(1, Number(value)));
+          if (!Number.isFinite(clamped)) return;
+          AppState.audioVolume = clamped;
+          if (ctx && masterGain) {
+            masterGain.gain.setTargetAtTime(effectiveGain(), ctx.currentTime, 0.04);
+          }
+          if (extAudio) {
+            extAudio.volume = AppState.audioMuted ? 0 : AppState.audioVolume;
+          }
+          syncCrackleGain();
+        }
+
+        function setMuted(muted) {
+          AppState.audioMuted = Boolean(muted);
+          if (ctx && masterGain) {
+            masterGain.gain.setTargetAtTime(effectiveGain(), ctx.currentTime, 0.04);
+          }
+          if (extAudio) {
+            extAudio.muted = AppState.audioMuted;
+            extAudio.volume = AppState.audioMuted ? 0 : AppState.audioVolume;
+          }
+          syncCrackleGain();
+        }
+
+        function syncCrackleGain() {
+          if (!ctx || !crackleGain) return;
+          const target = (isPlaying && AppState.crackleEnabled && !AppState.audioMuted) ? 0.045 : 0.0001;
+          crackleGain.gain.setTargetAtTime(target, ctx.currentTime, 0.12);
+        }
+
+        function startCrackle() {
+          if (!ctx || !masterGain || !AppState.crackleEnabled || !isPlaying) return;
+          stopCrackle(true);
+          try {
+            if (!crackleBuffer) crackleBuffer = createCrackleBuffer(ctx);
+            const src = ctx.createBufferSource();
+            src.buffer = crackleBuffer;
+            src.loop = true;
+
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(2100, ctx.currentTime);
+            bp.Q.setValueAtTime(0.8, ctx.currentTime);
+
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, ctx.currentTime);
+            const target = AppState.audioMuted ? 0.0001 : 0.045;
+            g.gain.linearRampToValueAtTime(target, ctx.currentTime + 0.35);
+
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(masterGain);
+            src.start();
+            crackleSource = src;
+            crackleGain = g;
+          } catch (_) {}
+        }
+
+        function stopCrackle(immediate = false) {
+          if (!crackleSource) return;
+          const srcRef = crackleSource;
+          const gainRef = crackleGain;
+          crackleSource = null;
+          crackleGain = null;
+          try {
+            if (ctx && gainRef && !immediate) {
+              const now = ctx.currentTime;
+              gainRef.gain.cancelScheduledValues(now);
+              gainRef.gain.setValueAtTime(Math.max(0.0001, gainRef.gain.value), now);
+              gainRef.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+              srcRef.stop(now + 0.18);
+            } else {
+              srcRef.stop();
+            }
+          } catch (_) {}
+        }
+
+        function setCrackle(enabled) {
+          AppState.crackleEnabled = Boolean(enabled);
+          if (AppState.crackleEnabled && isPlaying) startCrackle();
+          else stopCrackle(false);
+        }
+
+        /**
+         * Play one synthesised note with one of 4 original instruments:
+         * 'soft-piano' | 'music-box' | 'warm-pad' | 'kalimba'
+         */
+        function playNote(options = {}) {
+          if (!supported || AppState.audioMuted) return;
+          if (!ctx && !unlock()) return;
+          if (!ctx || ctx.state === 'closed') return;
+
+          const freq = noteToFreq(options.note ?? options.freq);
+          if (!freq) return;
+
+          const instrument = options.instrument || 'soft-piano';
+          const when = Math.max(ctx.currentTime + 0.005, options.time || ctx.currentTime + 0.01);
+          const duration = Math.max(0.08, Number(options.duration) || 0.6);
+          const velocity = Math.max(0.01, Math.min(0.45, Number(options.velocity) || 0.16));
+          const isChord = Boolean(options.isChord);
+
+          try {
+            const voiceGain = ctx.createGain();
+            const filter = ctx.createBiquadFilter();
+            const oscs = [];
+            let stopAt = when + duration + 0.45;
+
+            if (instrument === 'music-box') {
+              const osc1 = ctx.createOscillator();
+              const osc2 = ctx.createOscillator();
+              const g2 = ctx.createGain();
+              osc1.type = 'sine';
+              osc2.type = 'triangle';
+              osc1.frequency.setValueAtTime(freq, when);
+              osc2.frequency.setValueAtTime(freq * 2.0, when);
+              g2.gain.setValueAtTime(0.18, when);
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(4200, when);
+
+              osc1.connect(filter);
+              osc2.connect(g2);
+              g2.connect(filter);
+
+              voiceGain.gain.setValueAtTime(0.0001, when);
+              voiceGain.gain.linearRampToValueAtTime(velocity, when + 0.012);
+              voiceGain.gain.exponentialRampToValueAtTime(0.0001, when + Math.min(duration + 0.8, 1.9));
+              stopAt = when + Math.min(duration + 0.85, 2.0);
+              oscs.push(osc1, osc2);
+            } else if (instrument === 'warm-pad') {
+              const osc1 = ctx.createOscillator();
+              const osc2 = ctx.createOscillator();
+              const lfo = ctx.createOscillator();
+              const lfoGain = ctx.createGain();
+              osc1.type = 'triangle';
+              osc2.type = 'sine';
+              osc1.frequency.setValueAtTime(freq, when);
+              osc2.frequency.setValueAtTime(freq * 1.004, when);
+              lfo.frequency.setValueAtTime(3.6, when);
+              lfoGain.gain.setValueAtTime(freq * 0.004, when);
+              lfo.connect(lfoGain);
+              lfoGain.connect(osc1.frequency);
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(isChord ? 920 : 1450, when);
+              filter.Q.setValueAtTime(0.6, when);
+
+              osc1.connect(filter);
+              osc2.connect(filter);
+
+              const atk = Math.min(0.42, duration * 0.4);
+              voiceGain.gain.setValueAtTime(0.0001, when);
+              voiceGain.gain.linearRampToValueAtTime(velocity * 0.78, when + atk);
+              voiceGain.gain.setValueAtTime(velocity * 0.72, when + duration);
+              voiceGain.gain.exponentialRampToValueAtTime(0.0001, when + duration + 0.75);
+              stopAt = when + duration + 0.8;
+              oscs.push(osc1, osc2, lfo);
+            } else if (instrument === 'kalimba') {
+              const osc1 = ctx.createOscillator();
+              const osc2 = ctx.createOscillator();
+              const g2 = ctx.createGain();
+              osc1.type = 'sine';
+              osc2.type = 'sine';
+              osc1.frequency.setValueAtTime(freq, when);
+              osc2.frequency.setValueAtTime(freq * 2.98, when);
+              g2.gain.setValueAtTime(0.14, when);
+              g2.gain.exponentialRampToValueAtTime(0.001, when + 0.09);
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(2600, when);
+
+              osc1.connect(filter);
+              osc2.connect(g2);
+              g2.connect(filter);
+
+              voiceGain.gain.setValueAtTime(0.0001, when);
+              voiceGain.gain.linearRampToValueAtTime(velocity * 1.05, when + 0.008);
+              voiceGain.gain.exponentialRampToValueAtTime(0.0001, when + Math.min(duration + 0.55, 1.35));
+              stopAt = when + Math.min(duration + 0.6, 1.4);
+              oscs.push(osc1, osc2);
+            } else {
+              // 'soft-piano' default
+              const osc1 = ctx.createOscillator();
+              const osc2 = ctx.createOscillator();
+              const g2 = ctx.createGain();
+              osc1.type = 'triangle';
+              osc2.type = 'sine';
+              osc1.frequency.setValueAtTime(freq, when);
+              osc2.frequency.setValueAtTime(freq * 2, when);
+              g2.gain.setValueAtTime(0.12, when);
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(isChord ? 1300 : 2200, when);
+              filter.frequency.exponentialRampToValueAtTime(680, when + duration + 0.35);
+
+              osc1.connect(filter);
+              osc2.connect(g2);
+              g2.connect(filter);
+
+              voiceGain.gain.setValueAtTime(0.0001, when);
+              voiceGain.gain.linearRampToValueAtTime(velocity, when + 0.02);
+              voiceGain.gain.exponentialRampToValueAtTime(velocity * 0.42, when + duration * 0.65);
+              voiceGain.gain.exponentialRampToValueAtTime(0.0001, when + duration + 0.5);
+              stopAt = when + duration + 0.55;
+              oscs.push(osc1, osc2);
+            }
+
+            filter.connect(voiceGain);
+            voiceGain.connect(dryGain);
+            voiceGain.connect(convolver);
+
+            const record = { oscs, voiceGain };
+            activeSources.add(record);
+            oscs.forEach((o) => {
+              o.start(when);
+              o.stop(stopAt);
+            });
+            oscs[0].onended = () => {
+              activeSources.delete(record);
+              try { voiceGain.disconnect(); filter.disconnect(); } catch (_) {}
+            };
+          } catch (_) {}
+        }
+
+        /** Subtle game sound effects routed through shared AudioEngine */
+        function playSound(name) {
+          if (!AppState.gameSoundEnabled || AppState.audioMuted) return;
+          const nowMs = performance.now();
+          const prevMs = lastSfxTime.get(name) || 0;
+          if (nowMs - prevMs < 65) return; // Prevent overlapping SFX spam
+          lastSfxTime.set(name, nowMs);
+
+          if (!unlock()) return;
+          const t = ctx.currentTime + 0.01;
+          switch (name) {
+            case 'card-flip':
+              playNote({ note: 'G4', duration: 0.11, velocity: 0.1, instrument: 'kalimba', time: t });
+              break;
+            case 'match':
+              playNote({ note: 'C5', duration: 0.18, velocity: 0.13, instrument: 'kalimba', time: t });
+              playNote({ note: 'E5', duration: 0.24, velocity: 0.13, instrument: 'kalimba', time: t + 0.09 });
+              break;
+            case 'mismatch':
+              playNote({ note: 'D4', duration: 0.16, velocity: 0.09, instrument: 'soft-piano', time: t });
+              playNote({ note: 'C4', duration: 0.2, velocity: 0.08, instrument: 'soft-piano', time: t + 0.1 });
+              break;
+            case 'cookie-crack':
+              playNote({ note: 'E5', duration: 0.12, velocity: 0.11, instrument: 'music-box', time: t });
+              playNote({ note: 'G5', duration: 0.18, velocity: 0.11, instrument: 'music-box', time: t + 0.07 });
+              playNote({ note: 'B5', duration: 0.25, velocity: 0.1, instrument: 'music-box', time: t + 0.14 });
+              break;
+            case 'ttt-place':
+              playNote({ note: 'A4', duration: 0.13, velocity: 0.11, instrument: 'kalimba', time: t });
+              break;
+            case 'bubble-pop':
+              playNote({ note: 520 + Math.random() * 240, duration: 0.1, velocity: 0.12, instrument: 'music-box', time: t });
+              break;
+            case 'heart-catch':
+              playNote({ note: 'F5', duration: 0.14, velocity: 0.12, instrument: 'kalimba', time: t });
+              playNote({ note: 'A5', duration: 0.18, velocity: 0.11, instrument: 'kalimba', time: t + 0.07 });
+              break;
+            case 'rain-hit':
+              playNote({ note: 'A3', duration: 0.22, velocity: 0.12, instrument: 'soft-piano', time: t });
+              break;
+            case 'win':
+              ['C5', 'E5', 'G5', 'C6'].forEach((n, idx) => {
+                playNote({ note: n, duration: 0.26, velocity: 0.12, instrument: 'music-box', time: t + idx * 0.09 });
+              });
+              break;
+            case 'lose':
+              ['G4', 'E4', 'C4'].forEach((n, idx) => {
+                playNote({ note: n, duration: 0.24, velocity: 0.1, instrument: 'soft-piano', time: t + idx * 0.12 });
+              });
+              break;
+            default: {
+              const simonM = /^simon-(\d)$/.exec(String(name));
+              if (simonM) {
+                const pads = SITE_DATA.gameConfig.simonPads || [];
+                const pad = pads[Number(simonM[1])];
+                if (pad) playNote({ note: pad.note, duration: 0.36, velocity: 0.15, instrument: 'kalimba', time: t });
+              } else {
+                playNote({ note: 'E5', duration: 0.1, velocity: 0.09, instrument: 'kalimba', time: t });
+              }
+            }
+          }
+        }
+
+        function validateTrack(track) {
+          if (!track || typeof track !== 'object') return null;
+          const bpm = Math.max(40, Math.min(180, Number(track.bpm) || 76));
+          const chords = Array.isArray(track.chords) ? track.chords.filter((c) => c && Array.isArray(c.notes) && typeof c.beat === 'number') : [];
+          const melody = Array.isArray(track.melody) ? track.melody.filter((m) => m && m.note && typeof m.beat === 'number') : [];
+          return { ...track, bpm, chords, melody, instrument: track.instrument || 'soft-piano' };
+        }
+
+        function cancelScheduledSources() {
+          if (ctx) {
+            const now = ctx.currentTime;
+            activeSources.forEach((rec) => {
+              try {
+                rec.voiceGain.gain.cancelScheduledValues(now);
+                rec.voiceGain.gain.setValueAtTime(Math.max(0.0001, rec.voiceGain.gain.value), now);
+                rec.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+                rec.oscs.forEach((o) => { try { o.stop(now + 0.08); } catch (_) {} });
+              } catch (_) {}
+            });
+          }
+          activeSources.clear();
+        }
+
+        function stopExternalAudio() {
+          if (!extAudio) return;
+          try {
+            extAudio.pause();
+            extAudio.src = '';
+            extAudio.load();
+          } catch (_) {}
+          extAudio = null;
+          extMode = false;
+        }
+
+        function clearScheduler() {
+          if (schedulerTimer !== null) {
+            clearInterval(schedulerTimer);
+            schedulerTimer = null;
+          }
+        }
+
+        function notifyUI() {
+          if (typeof onStateChangeCb === 'function') {
+            try { onStateChangeCb(); } catch (_) {}
+          }
+        }
+
+        /** Lookahead musical scheduler (setInterval check + audioContext.currentTime timing) */
+        function startSynthScheduler(validTrack, resetPosition) {
+          clearScheduler();
+          if (resetPosition) beatPos = 0;
+
+          const secPerBeat = 60 / validTrack.bpm;
+          loopBeats = 16;
+          AppState.trackDuration = loopBeats * secPerBeat;
+          AppState.trackSourceMode = 'synth';
+          extMode = false;
+
+          const lookaheadSec = 0.16;
+          lastScheduleTime = ctx.currentTime;
+
+          const scheduleWindow = () => {
+            if (!isPlaying || !ctx || !currentTrack) return;
+            const now = ctx.currentTime;
+            const windowStart = Math.max(lastScheduleTime, now);
+            const windowEnd = now + lookaheadSec;
+            const deltaSec = windowEnd - windowStart;
+            if (deltaSec <= 0) return;
+
+            const startBeat = beatPos;
+            const deltaBeats = deltaSec / secPerBeat;
+            const endBeat = startBeat + deltaBeats;
+
+            const scheduleInRange = (events, isChord) => {
+              for (const ev of events) {
+                const evBeat = ((ev.beat % loopBeats) + loopBeats) % loopBeats;
+                // Check current cycle and wrapped cycle cleanly without duplicates
+                let candidate = evBeat;
+                if (candidate < startBeat) candidate += loopBeats;
+                if (candidate >= startBeat && candidate < endBeat) {
+                  const when = windowStart + (candidate - startBeat) * secPerBeat;
+                  const durSec = (Number(ev.dur) || 1) * secPerBeat;
+                  if (isChord) {
+                    ev.notes.forEach((n) => {
+                      playNote({
+                        note: n,
+                        time: when,
+                        duration: durSec * 0.92,
+                        velocity: 0.065,
+                        instrument: validTrack.instrument === 'music-box' ? 'warm-pad' : validTrack.instrument,
+                        isChord: true
+                      });
+                    });
+                  } else {
+                    playNote({
+                      note: ev.note,
+                      time: when,
+                      duration: durSec * 0.94,
+                      velocity: 0.145,
+                      instrument: validTrack.instrument,
+                      isChord: false
+                    });
+                  }
+                }
+              }
+            };
+
+            scheduleInRange(validTrack.chords, true);
+            scheduleInRange(validTrack.melody, false);
+
+            beatPos = endBeat % loopBeats;
+            lastScheduleTime = windowEnd;
+            AppState.trackProgress = beatPos / loopBeats;
+            AppState.trackElapsed = beatPos * secPerBeat;
+            notifyUI();
+          };
+
+          scheduleWindow();
+          schedulerTimer = setInterval(scheduleWindow, 45);
+          if (AppState.crackleEnabled) startCrackle();
+        }
+
+        function startTrack(track, onChange) {
+          const valid = validateTrack(track);
+          if (!valid) return false;
+          if (!unlock()) {
+            Toast.show('Web Audio is unavailable in this browser.', 'error');
+            return false;
+          }
+
+          onStateChangeCb = onChange || onStateChangeCb;
+          const isSameTrack = currentTrack && currentTrack.id === valid.id;
+          stopAll(false); // Never allow two tracks simultaneously
+
+          currentTrack = valid;
+          isPlaying = true;
+          AppState.activeTrackId = valid.id;
+          AppState.isTrackPlaying = true;
+
+          // Optional user-provided royalty-free external MP3 URL with automatic synth fallback
+          const externalUrl = typeof valid.src === 'string' ? valid.src.trim() : '';
+          if (externalUrl) {
+            try {
+              const audioEl = new Audio();
+              audioEl.crossOrigin = 'anonymous';
+              audioEl.loop = true;
+              audioEl.volume = AppState.audioMuted ? 0 : AppState.audioVolume;
+              audioEl.muted = AppState.audioMuted;
+              audioEl.src = externalUrl;
+              extAudio = audioEl;
+              extMode = true;
+              AppState.trackSourceMode = 'external';
+
+              const fallbackToSynth = () => {
+                if (!isPlaying || currentTrack?.id !== valid.id) return;
+                stopExternalAudio();
+                startSynthScheduler(valid, true);
+                notifyUI();
+              };
+
+              audioEl.addEventListener('error', fallbackToSynth, { once: true });
+              audioEl.addEventListener('timeupdate', () => {
+                if (!extMode || !audioEl.duration) return;
+                AppState.trackElapsed = audioEl.currentTime;
+                AppState.trackDuration = audioEl.duration;
+                AppState.trackProgress = audioEl.currentTime / audioEl.duration;
+                notifyUI();
+              });
+
+              const playPromise = audioEl.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(fallbackToSynth);
+              }
+              if (AppState.crackleEnabled) startCrackle();
+              notifyUI();
+              return true;
+            } catch (_) {
+              stopExternalAudio();
+            }
+          }
+
+          startSynthScheduler(valid, !isSameTrack);
+          notifyUI();
+          return true;
+        }
+
+        function pauseTrack() {
+          isPlaying = false;
+          AppState.isTrackPlaying = false;
+          clearScheduler();
+          cancelScheduledSources();
+          stopCrackle(false);
+          if (extAudio) {
+            try { extAudio.pause(); } catch (_) {}
+          }
+          notifyUI();
+        }
+
+        function stopAll(resetState = true) {
+          isPlaying = false;
+          clearScheduler();
+          cancelScheduledSources();
+          stopCrackle(true);
+          stopExternalAudio();
+          if (resetState) {
+            AppState.isTrackPlaying = false;
+            beatPos = 0;
+            AppState.trackProgress = 0;
+            AppState.trackElapsed = 0;
+            notifyUI();
+          }
+        }
+
+        function getFrequencyBars(count = 6) {
+          if (!isPlaying || !analyser || !freqData || AppState.audioMuted) {
+            return new Array(count).fill(0.12);
+          }
+          if (extMode) {
+            // External HTMLAudioElement fallback bar gently breathes if CORS blocks analyser
+            const t = performance.now() / 220;
+            return Array.from({ length: count }, (_, i) => 0.25 + 0.45 * Math.abs(Math.sin(t + i * 0.9)));
+          }
+          analyser.getByteFrequencyData(freqData);
+          const out = [];
+          const step = Math.max(1, Math.floor((freqData.length * 0.7) / count));
+          for (let i = 0; i < count; i++) {
+            const v = freqData[Math.min(freqData.length - 1, i * step + 1)] || 0;
+            out.push(Math.max(0.14, Math.min(1, (v / 255) * 1.45)));
+          }
+          return out;
+        }
+
+        function handleVisibilityChange() {
+          if (document.visibilityState === 'hidden' && isPlaying) {
+            pauseTrack();
+          }
+        }
+
+        function setListener(fn) {
+          onStateChangeCb = fn;
+        }
+
+        function destroy() {
+          stopAll(true);
+          document.removeEventListener('visibilitychange', handleVisibilityChange);
+          if (ctx && ctx.state !== 'closed') {
+            try { ctx.close(); } catch (_) {}
+          }
+          ctx = null;
+          masterGain = null;
+          dryGain = null;
+          wetGain = null;
+          convolver = null;
+          analyser = null;
+          freqData = null;
+          crackleBuffer = null;
+          initialized = false;
+        }
+
+        return {
+          init,
+          unlock,
+          setVolume,
+          setMuted,
+          setCrackle,
+          playNote,
+          playSound,
+          startTrack,
+          pauseTrack,
+          stopAll,
+          getFrequencyBars,
+          setListener,
+          isSupported: () => supported,
+          destroy
+        };
+      })();
 
       function dict() {
         return SITE_DATA.i18n[AppState.lang] || SITE_DATA.i18n.en;
@@ -4491,13 +5812,13 @@
       };
 
       /* ------------------------------------------------------------------------
-         MODULE 3 — MUSIC CORNER (SIMULATED 30s VINYL PLAYER)
+         MODULE 3 — MUSIC CORNER (REAL WEB AUDIO SYNTH PLAYER + PLAYLIST PICKS)
          ------------------------------------------------------------------------ */
       const MusicModule = {
         id: 'music',
         icon: 'music',
         ac: null,
-        timerId: null,
+        eqRafId: null,
         refs: {},
 
         init() {
@@ -4505,21 +5826,59 @@
           this.ac = new AbortController();
         },
 
-        stopTimer() {
-          if (this.timerId !== null) {
-            clearInterval(this.timerId);
-            this.timerId = null;
+        stopEqLoop() {
+          if (this.eqRafId !== null) {
+            cancelAnimationFrame(this.eqRafId);
+            this.eqRafId = null;
+          }
+          if (this.refs.eqBars) {
+            this.refs.eqBars.forEach((bar) => { bar.style.height = '4px'; });
           }
         },
 
+        startEqLoop() {
+          if (this.eqRafId !== null) return;
+          const tick = () => {
+            if (!AppState.isTrackPlaying || !this.refs.eqBars) {
+              this.stopEqLoop();
+              return;
+            }
+            const levels = AudioEngine.getFrequencyBars(this.refs.eqBars.length);
+            this.refs.eqBars.forEach((bar, idx) => {
+              const h = Math.round(4 + (levels[idx] || 0) * 18);
+              bar.style.height = `${h}px`;
+            });
+            this.eqRafId = requestAnimationFrame(tick);
+          };
+          this.eqRafId = requestAnimationFrame(tick);
+        },
+
+        getTracks() {
+          return Array.isArray(SITE_DATA.tracks) ? SITE_DATA.tracks : [];
+        },
+
         getActiveTrack() {
-          return SITE_DATA.tracks.find((tr) => tr.id === AppState.activeTrackId) || null;
+          const tracks = this.getTracks();
+          return tracks.find((tr) => tr.id === AppState.activeTrackId) || tracks[0] || null;
+        },
+
+        instrumentLabel(inst) {
+          const map = {
+            'soft-piano': 'Soft Piano',
+            'music-box': 'Music Box',
+            'warm-pad': 'Warm Pad',
+            'kalimba': 'Kalimba'
+          };
+          return map[inst] || 'Soft Piano';
         },
 
         updatePlayerUI() {
           const d = dict();
           const track = this.getActiveTrack();
-          const { disc, title, sub, fill, elapsedEl, remainEl, eq, toggleBtn } = this.refs;
+          const {
+            disc, title, sub, fill, elapsedEl, totalEl,
+            playBtn, muteBtn, crackleBtn, volSlider, sourceEl
+          } = this.refs;
           if (!title) return;
 
           if (!track) {
@@ -4527,28 +5886,50 @@
             sub.textContent = d.musicNotice;
             fill.style.width = '0%';
             elapsedEl.textContent = '0:00';
-            remainEl.textContent = '-0:30';
+            totalEl.textContent = '0:00';
             disc.classList.remove('is-spinning');
-            eq.classList.remove('is-active');
-            toggleBtn.disabled = true;
-            toggleBtn.textContent = d.play;
-          } else {
-            const maxDur = track.duration || 30;
-            const pct = Math.min(100, (AppState.trackElapsed / maxDur) * 100);
-            title.textContent = track.title;
-            sub.textContent = `${track.artist} · ${track.album} · ${AppState.isTrackPlaying ? d.playingNow : d.pause}`;
-            fill.style.width = `${pct}%`;
-            elapsedEl.textContent = formatTime(AppState.trackElapsed);
-            remainEl.textContent = `-${formatTime(Math.max(0, maxDur - AppState.trackElapsed))}`;
-            disc.classList.toggle('is-spinning', AppState.isTrackPlaying);
-            eq.classList.toggle('is-active', AppState.isTrackPlaying);
-            toggleBtn.disabled = false;
-            toggleBtn.textContent = AppState.isTrackPlaying ? d.pause : d.play;
+            playBtn.disabled = true;
+            this.stopEqLoop();
+            return;
           }
 
-          // Update card active states without recreating entire grid
+          const loopDur = AppState.trackDuration || ((16 * 60) / (track.bpm || 76));
+          const pct = Math.max(0, Math.min(100, (AppState.trackProgress || 0) * 100));
+
+          title.textContent = track.title;
+          sub.textContent = `${this.instrumentLabel(track.instrument)} · ${track.key} · ${track.bpm} BPM · ${AppState.isTrackPlaying ? d.playingNow : d.pause}`;
+          fill.style.width = `${pct.toFixed(1)}%`;
+          elapsedEl.textContent = formatTime(AppState.trackElapsed);
+          totalEl.textContent = formatTime(loopDur);
+
+          disc.classList.toggle('is-spinning', AppState.isTrackPlaying && !reducedMotionPreferred());
+          playBtn.disabled = false;
+          playBtn.textContent = AppState.isTrackPlaying ? d.pause : d.play;
+          playBtn.setAttribute('aria-pressed', String(AppState.isTrackPlaying));
+
+          if (muteBtn) {
+            muteBtn.setAttribute('aria-pressed', String(AppState.audioMuted));
+            muteBtn.textContent = AppState.audioMuted ? 'Unmute' : 'Mute';
+          }
+          if (crackleBtn) {
+            crackleBtn.setAttribute('aria-pressed', String(AppState.crackleEnabled));
+            crackleBtn.textContent = AppState.crackleEnabled ? 'Vinyl Crackle: On' : 'Vinyl Crackle: Off';
+          }
+          if (volSlider) {
+            volSlider.value = String(Math.round(AppState.audioVolume * 100));
+          }
+          if (sourceEl) {
+            sourceEl.textContent = AppState.trackSourceMode === 'external'
+              ? 'Source: External Audio'
+              : `Source: Code Synth (${this.instrumentLabel(track.instrument)})`;
+          }
+
+          if (AppState.isTrackPlaying) this.startEqLoop();
+          else this.stopEqLoop();
+
+          // Update track cards in-place without rebuilding DOM
           $$('.track-card').forEach((card) => {
-            const isCurrent = card.dataset.trackId === AppState.activeTrackId;
+            const isCurrent = card.dataset.trackId === track.id;
             const isSpinning = isCurrent && AppState.isTrackPlaying;
             card.classList.toggle('is-playing', isSpinning);
             const btn = $('.js-track-play', card);
@@ -4559,54 +5940,47 @@
           });
         },
 
-        startPlaybackTimer() {
-          this.stopTimer();
-          this.timerId = setInterval(() => {
-            const track = this.getActiveTrack();
-            if (!track || !AppState.isTrackPlaying) {
-              this.stopTimer();
-              return;
-            }
-            const limit = track.duration || 30;
-            AppState.trackElapsed += 1;
-            if (AppState.trackElapsed >= limit) {
-              AppState.trackElapsed = 0;
-              AppState.isTrackPlaying = false;
-              this.stopTimer();
-              Toast.show(`${track.title} — 30s preview finished.`, 'info', 2400);
-            }
-            this.updatePlayerUI();
-          }, 1000);
+        playTrackById(trackId) {
+          const track = this.getTracks().find((t) => t.id === trackId);
+          if (!track) return;
+          if (AppState.activeTrackId === track.id && AppState.isTrackPlaying) {
+            AudioEngine.pauseTrack();
+          } else {
+            AudioEngine.startTrack(track, () => this.updatePlayerUI());
+          }
+          this.updatePlayerUI();
         },
 
-        handleTrackToggle(trackId) {
-          if (AppState.activeTrackId === trackId) {
-            // Pause or resume same track (freeze progress on pause)
-            AppState.isTrackPlaying = !AppState.isTrackPlaying;
-            if (AppState.isTrackPlaying) this.startPlaybackTimer();
-            else this.stopTimer();
+        stepTrack(delta) {
+          const tracks = this.getTracks();
+          if (!tracks.length) return;
+          const curIdx = Math.max(0, tracks.findIndex((t) => t.id === AppState.activeTrackId));
+          const nextIdx = (curIdx + delta + tracks.length) % tracks.length;
+          const nextTrack = tracks[nextIdx];
+          AppState.activeTrackId = nextTrack.id;
+          if (AppState.isTrackPlaying) {
+            AudioEngine.startTrack(nextTrack, () => this.updatePlayerUI());
           } else {
-            // Switch to new track -> cleanly reset previous track
-            this.stopTimer();
-            AppState.activeTrackId = trackId;
             AppState.trackElapsed = 0;
-            AppState.isTrackPlaying = true;
-            this.startPlaybackTimer();
+            AppState.trackProgress = 0;
+            AppState.trackDuration = (16 * 60) / (nextTrack.bpm || 76);
+            AppState.trackSourceMode = 'synth';
           }
           this.updatePlayerUI();
         },
 
         renderTracks(gridEl) {
           const d = dict();
+          const allTracks = this.getTracks();
           const filtered = AppState.musicFilter === 'All'
-            ? SITE_DATA.tracks
-            : SITE_DATA.tracks.filter((tr) => tr.moods.includes(AppState.musicFilter));
+            ? allTracks
+            : allTracks.filter((tr) => tr.mood === AppState.musicFilter);
 
           gridEl.textContent = '';
           if (!filtered.length) {
             gridEl.appendChild(el('div', { className: 'empty-state', style: { gridColumn: '1 / -1' } }, [
               svgIcon('music', 28),
-              el('p', { text: 'No tracks match this mood filter.' })
+              el('p', { text: 'No compositions match this mood filter.' })
             ]));
             return;
           }
@@ -4618,20 +5992,23 @@
             const playBtn = el('button', {
               type: 'button',
               className: 'btn btn-primary js-track-play',
-              style: { minHeight: '40px', padding: '0.4rem 1rem' },
+              style: { minHeight: '44px', padding: '0.45rem 1.05rem' },
               'aria-pressed': String(isSpinning),
               text: isSpinning ? d.pause : d.play
             });
-            playBtn.addEventListener('click', () => this.handleTrackToggle(tr.id), { signal: this.ac.signal });
+            playBtn.addEventListener('click', () => this.playTrackById(tr.id), { signal: this.ac.signal });
 
             const favBtn = el('button', {
               type: 'button',
               className: 'icon-action-btn',
+              style: { minWidth: '44px', minHeight: '44px' },
               'aria-pressed': String(saved),
               'aria-label': `${saved ? d.remove : d.favAdd} ${tr.title}`
             }, [svgIcon(saved ? 'heartFill' : 'heart', 16)]);
             favBtn.addEventListener('click', () => {
-              const nowSaved = Favourites.toggle({ type: 'Music', id: tr.id, title: `${tr.title} — ${tr.artist}`, route: 'music' });
+              const nowSaved = Favourites.toggle({
+                type: 'Music', id: tr.id, title: `${tr.title} · ${this.instrumentLabel(tr.instrument)}`, route: 'music'
+              });
               favBtn.setAttribute('aria-pressed', String(nowSaved));
               favBtn.textContent = '';
               favBtn.appendChild(svgIcon(nowSaved ? 'heartFill' : 'heart', 16));
@@ -4640,13 +6017,13 @@
             const card = el('article', {
               className: `track-card ${isSpinning ? 'is-playing' : ''}`.trim(),
               dataset: { trackId: tr.id },
-              style: { '--track-accent': tr.accent }
+              style: { '--track-accent': tr.color || 'var(--accent)' }
             }, [
               el('div', { className: 'track-sleeve' }, [
                 el('div', { className: 'track-sleeve__vinyl', 'aria-hidden': 'true' }),
                 safeImage({
                   src: tr.coverSrc,
-                  alt: tr.coverAlt,
+                  alt: tr.coverAlt || tr.title,
                   ratioClass: 'ratio-1x1',
                   lazy: true,
                   extraClass: 'track-sleeve__art',
@@ -4654,9 +6031,9 @@
                 })
               ]),
               el('div', { className: 'track-info' }, [
-                el('span', { className: 'track-moods', text: tr.moods.map((m) => d.musicMoods[m] || m).join(' · ') }),
+                el('span', { className: 'track-moods', text: `${d.musicMoods[tr.mood] || tr.mood} · ${this.instrumentLabel(tr.instrument)}` }),
                 el('h3', { className: 'track-title', text: tr.title }),
-                el('p', { className: 'track-artist', text: `${tr.artist} · ${tr.album} · 0:${tr.duration}` }),
+                el('p', { className: 'track-artist', text: `${tr.key} · ${tr.bpm} BPM · Original Synth` }),
                 el('div', { className: 'track-controls' }, [playBtn, favBtn])
               ])
             ]);
@@ -4664,12 +6041,45 @@
           });
         },
 
+        renderPlaylistPicks() {
+          const picks = Array.isArray(SITE_DATA.playlistPicks)
+            ? SITE_DATA.playlistPicks.filter((p) => p && p.title && typeof p.url === 'string' && p.url.trim())
+            : [];
+          if (!picks.length) return null;
+
+          return el('section', { className: 'playlist-picks-section stagger-in', 'aria-labelledby': 'playlist-picks-heading' }, [
+            el('div', {}, [
+              el('span', { className: 'section-kicker', text: 'External Listening Notes' }),
+              el('h2', { id: 'playlist-picks-heading', style: { fontSize: 'var(--text-xl)' }, text: 'Playlist Picks' }),
+              el('p', { style: { fontSize: 'var(--text-sm)', color: 'var(--muted-strong)', marginTop: '0.25rem' }, text: 'Text-only external recommendations for longer sessions (opens in a new tab; separate from our original code synth above).' })
+            ]),
+            el('div', { className: 'playlist-picks-grid' },
+              picks.map((pick) =>
+                el('article', { className: 'pick-card' }, [
+                  el('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.35rem' } }, [
+                    el('span', { style: { fontSize: 'var(--text-xs)', color: 'var(--accent)', fontWeight: '500' }, text: pick.mood || 'Curated Pick' }),
+                    el('h3', { className: 'pick-card__title', text: pick.title }),
+                    el('p', { className: 'pick-card__note', text: pick.note || '' })
+                  ]),
+                  el('a', {
+                    href: pick.url.trim(),
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'btn btn-secondary',
+                    style: { alignSelf: 'flex-start', minHeight: '44px' }
+                  }, [el('span', { text: 'Open externally' }), svgIcon('external', 14)])
+                ])
+              )
+            )
+          ]);
+        },
+
         render(mount) {
           const d = dict();
           const moods = ['All', 'Cozy', 'Dreamy', 'Happy', 'Calm'];
           const tracksGrid = el('div', { className: 'tracks-grid stagger-in' });
 
-          const filterBar = el('div', { className: 'filter-bar', role: 'group', 'aria-label': 'Filter tracks by mood' },
+          const filterBar = el('div', { className: 'filter-bar', role: 'group', 'aria-label': 'Filter compositions by mood' },
             moods.map((m) => {
               const btn = el('button', {
                 type: 'button',
@@ -4698,52 +6108,113 @@
           ]);
 
           const notice = el('div', { className: 'music-notice stagger-in', role: 'note' }, [
-            el('span', { text: d.musicNotice }),
-            el('span', { style: { fontSize: 'var(--text-xs)', color: 'var(--muted-strong)' }, text: '0:30 max' })
+            el('span', { text: 'Original sounds made by code, copyright-free.' }),
+            el('span', { className: 'track-source-label', id: 'synth-source-label' })
           ]);
 
-          // Player bar
+          // Real SynthPlayer Deck
           const disc = el('div', { className: 'vinyl-disc', 'aria-hidden': 'true' });
           const title = el('h2', { className: 'player-track-title' });
           const sub = el('p', { className: 'player-track-sub' });
           const elapsedEl = el('span', { className: 'tabular', text: '0:00' });
           const fill = el('div', { className: 'progress-fill' });
-          const remainEl = el('span', { className: 'tabular', text: '-0:30' });
-          const eq = el('div', { className: 'equalizer', 'aria-hidden': 'true' }, [
-            el('span'), el('span'), el('span'), el('span')
-          ]);
-          const toggleBtn = el('button', { type: 'button', className: 'btn btn-primary', text: d.play });
-          toggleBtn.addEventListener('click', () => {
-            if (AppState.activeTrackId) this.handleTrackToggle(AppState.activeTrackId);
+          const totalEl = el('span', { className: 'tabular', text: '0:00' });
+
+          const eqBars = Array.from({ length: 6 }, () => el('span'));
+          const eqWrap = el('div', { className: 'eq-live', 'aria-hidden': 'true' }, eqBars);
+
+          const prevBtn = el('button', { type: 'button', className: 'btn btn-secondary', 'aria-label': 'Previous track', text: '← Prev' });
+          const playBtn = el('button', { type: 'button', className: 'btn btn-primary', text: d.play });
+          const nextBtn = el('button', { type: 'button', className: 'btn btn-secondary', 'aria-label': 'Next track', text: 'Next →' });
+
+          prevBtn.addEventListener('click', () => this.stepTrack(-1), { signal: this.ac.signal });
+          nextBtn.addEventListener('click', () => this.stepTrack(1), { signal: this.ac.signal });
+          playBtn.addEventListener('click', () => {
+            const cur = this.getActiveTrack();
+            if (cur) this.playTrackById(cur.id);
           }, { signal: this.ac.signal });
 
-          this.refs = { disc, title, sub, fill, elapsedEl, remainEl, eq, toggleBtn };
+          const volSlider = el('input', {
+            type: 'range',
+            min: '0',
+            max: '100',
+            value: String(Math.round(AppState.audioVolume * 100)),
+            className: 'volume-slider',
+            'aria-label': 'Master volume'
+          });
+          volSlider.addEventListener('input', (e) => {
+            AudioEngine.setVolume(Number(e.target.value) / 100);
+          }, { signal: this.ac.signal });
 
-          const playerBar = el('section', { className: 'music-player-bar glass-surface stagger-in', 'aria-label': 'Simulated music player' }, [
-            el('div', { className: 'player-disc-wrap' }, [disc]),
-            el('div', { className: 'player-meta' }, [
-              title,
-              sub,
-              el('div', { className: 'progress-row' }, [
-                elapsedEl,
-                el('div', { className: 'progress-track' }, [fill]),
-                remainEl
-              ])
+          const muteBtn = el('button', {
+            type: 'button',
+            className: 'btn btn-secondary',
+            'aria-pressed': String(AppState.audioMuted),
+            text: AppState.audioMuted ? 'Unmute' : 'Mute'
+          });
+          muteBtn.addEventListener('click', () => {
+            AudioEngine.setMuted(!AppState.audioMuted);
+            this.updatePlayerUI();
+          }, { signal: this.ac.signal });
+
+          const crackleBtn = el('button', {
+            type: 'button',
+            className: 'btn btn-secondary',
+            'aria-pressed': String(AppState.crackleEnabled),
+            text: AppState.crackleEnabled ? 'Vinyl Crackle: On' : 'Vinyl Crackle: Off'
+          });
+          crackleBtn.addEventListener('click', () => {
+            AudioEngine.setCrackle(!AppState.crackleEnabled);
+            this.updatePlayerUI();
+          }, { signal: this.ac.signal });
+
+          const sourceEl = $('#synth-source-label', notice);
+
+          this.refs = {
+            disc, title, sub, fill, elapsedEl, totalEl, eqBars,
+            playBtn, muteBtn, crackleBtn, volSlider, sourceEl
+          };
+
+          const playerCard = el('section', { className: 'music-player-v2 glass-surface stagger-in', 'aria-label': 'Original Web Audio Synth Player' }, [
+            el('div', { className: 'player-top-row' }, [
+              el('div', { className: 'player-disc-wrap' }, [disc]),
+              el('div', { className: 'player-meta' }, [
+                title,
+                sub,
+                el('div', { className: 'progress-row' }, [
+                  elapsedEl,
+                  el('div', { className: 'progress-track' }, [fill]),
+                  totalEl
+                ])
+              ]),
+              el('div', { className: 'player-transport' }, [eqWrap, prevBtn, playBtn, nextBtn])
             ]),
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.5rem' } }, [eq, toggleBtn])
+            el('div', { className: 'player-bottom-row' }, [
+              el('div', { className: 'player-audio-tools' }, [
+                el('label', { className: 'volume-control' }, [
+                  el('span', { text: 'Volume' }),
+                  volSlider
+                ]),
+                muteBtn,
+                crackleBtn
+              ]),
+              el('span', { style: { fontSize: 'var(--text-xs)', color: 'var(--muted-strong)' }, text: 'Loops smoothly · Auto-pauses if tab hides' })
+            ])
           ]);
 
-          mount.append(header, notice, playerBar, tracksGrid);
+          AudioEngine.setListener(() => this.updatePlayerUI());
+          mount.append(header, notice, playerCard, tracksGrid);
+          const picksSection = this.renderPlaylistPicks();
+          if (picksSection) mount.appendChild(picksSection);
+
           this.renderTracks(tracksGrid);
           this.updatePlayerUI();
-
-          if (AppState.isTrackPlaying && AppState.activeTrackId) {
-            this.startPlaybackTimer();
-          }
         },
 
         destroy() {
-          this.stopTimer();
+          this.stopEqLoop();
+          AudioEngine.stopAll(true);
+          AudioEngine.setListener(null);
           if (this.ac) { this.ac.abort(); this.ac = null; }
           this.refs = {};
         }
@@ -5011,179 +6482,294 @@
       };
 
       /* ------------------------------------------------------------------------
-         MODULE 6 — MINI GAMES (MEMORY MATCH + FORTUNE COOKIE)
+         MODULE 6 — COZY MINI GAMES (8 PLAYABLE GAMES + SHARED ARCHITECTURE)
+         Every game implements: { id, title, emoji, init(), start(), reset(), destroy() }
+         Every game owns its state, AbortController, timers, and Idle/Playing/Game Over states.
          ------------------------------------------------------------------------ */
-      const GamesModule = {
-        id: 'games',
-        icon: 'games',
+      const GameHelpers = {
+        /** Create a tracked timer registry that clears every interval/timeout/rAF on destroy */
+        createBag() {
+          const intervals = new Set();
+          const timeouts = new Set();
+          const rafs = new Set();
+          return {
+            setInterval(fn, ms) {
+              const id = setInterval(fn, ms);
+              intervals.add(id);
+              return id;
+            },
+            clearInterval(id) {
+              if (id !== null && id !== undefined) {
+                clearInterval(id);
+                intervals.delete(id);
+              }
+            },
+            setTimeout(fn, ms) {
+              const id = setTimeout(() => {
+                timeouts.delete(id);
+                fn();
+              }, ms);
+              timeouts.add(id);
+              return id;
+            },
+            clearTimeout(id) {
+              if (id !== null && id !== undefined) {
+                clearTimeout(id);
+                timeouts.delete(id);
+              }
+            },
+            requestFrame(fn) {
+              const id = requestAnimationFrame((ts) => {
+                rafs.delete(id);
+                fn(ts);
+              });
+              rafs.add(id);
+              return id;
+            },
+            cancelFrame(id) {
+              if (id !== null && id !== undefined) {
+                cancelAnimationFrame(id);
+                rafs.delete(id);
+              }
+            },
+            clearAll() {
+              intervals.forEach((id) => clearInterval(id));
+              timeouts.forEach((id) => clearTimeout(id));
+              rafs.forEach((id) => cancelAnimationFrame(id));
+              intervals.clear();
+              timeouts.clear();
+              rafs.clear();
+            }
+          };
+        },
+
+        updateBest(key, score, lowerIsBetter = false) {
+          const cur = AppState.gameBestScores[key] || 0;
+          if (lowerIsBetter) {
+            if (cur === 0 || score < cur) AppState.gameBestScores[key] = score;
+          } else if (score > cur) {
+            AppState.gameBestScores[key] = score;
+          }
+          return AppState.gameBestScores[key];
+        },
+
+        playSfx(name) {
+          AudioEngine.playSound(name);
+        },
+
+        /** Reusable top control bar inside every open game */
+        buildShellBar({ game, onBack, onReset, ac }) {
+          const backBtn = el('button', { type: 'button', className: 'btn btn-secondary', text: '← All Games' });
+          backBtn.addEventListener('click', onBack, { signal: ac.signal });
+
+          const soundBtn = el('button', {
+            type: 'button',
+            className: 'btn btn-secondary',
+            'aria-pressed': String(AppState.gameSoundEnabled),
+            text: AppState.gameSoundEnabled ? 'Sound: On' : 'Sound: Off'
+          });
+          soundBtn.addEventListener('click', () => {
+            AppState.gameSoundEnabled = !AppState.gameSoundEnabled;
+            soundBtn.setAttribute('aria-pressed', String(AppState.gameSoundEnabled));
+            soundBtn.textContent = AppState.gameSoundEnabled ? 'Sound: On' : 'Sound: Off';
+            if (AppState.gameSoundEnabled) AudioEngine.playSound('click');
+          }, { signal: ac.signal });
+
+          const resetBtn = el('button', { type: 'button', className: 'btn btn-secondary', text: dict().reset });
+          resetBtn.addEventListener('click', onReset, { signal: ac.signal });
+
+          return el('div', { className: 'game-shell-bar' }, [
+            el('div', { className: 'game-shell-title' }, [
+              el('span', { text: game.emoji, 'aria-hidden': 'true' }),
+              el('h2', { text: game.title, style: { fontSize: '1.75rem' } })
+            ]),
+            el('div', { className: 'game-shell-actions' }, [soundBtn, resetBtn, backBtn])
+          ]);
+        },
+
+        buildStatsRow(items) {
+          return el('div', { className: 'memory-stats' }, [
+            el('div', { className: 'stat-cluster' },
+              items.map(({ label, valueEl }) =>
+                el('div', { className: 'stat-item' }, [
+                  el('span', { className: 'stat-label', text: label }),
+                  valueEl
+                ])
+              )
+            )
+          ]);
+        }
+      };
+
+      /* ---- GAME 1: MEMORY MATCH (Preserved v1 + v2 Contract & SFX) ---- */
+      const MemoryMatchGame = {
+        id: 'memory',
+        title: 'Memory Match',
+        emoji: '🃏',
+        description: 'Flip cozy cards in a 4×4 grid to match all 8 pairs.',
+        bestSummary() {
+          return AppState.memoryBestMoves !== null ? `Best: ${AppState.memoryBestMoves} moves` : '4×4 cozy pairs';
+        },
         ac: null,
-        memTimer: null,
-        checkTimeout: null,
-        crackTimeout: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        state: { phase: 'idle', deck: [], flippedIds: [], matchedIds: new Set(), moves: 0, seconds: 0, locked: false },
 
-        // Memory Match State Machine: 'idle' | 'playing' | 'checking' | 'won'
-        memState: {
-          phase: 'idle',
-          deck: [],
-          flippedIds: [],
-          matchedIds: new Set(),
-          moves: 0,
-          seconds: 0
-        },
-
-        // Fortune Cookie State
-        cookieState: {
-          isCracking: false,
-          isCracked: false,
-          lastFortuneIdx: -1,
-          currentFortune: ''
-        },
-
-        init() {
+        init(mount, onBack) {
           this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
           this.ac = new AbortController();
-          if (!this.memState.deck.length) this.resetMemoryData();
+          this.bag = GameHelpers.createBag();
+          this.buildDeck();
+          this.render();
         },
 
-        clearTimers() {
-          if (this.memTimer) { clearInterval(this.memTimer); this.memTimer = null; }
-          if (this.checkTimeout) { clearTimeout(this.checkTimeout); this.checkTimeout = null; }
-          if (this.crackTimeout) { clearTimeout(this.crackTimeout); this.crackTimeout = null; }
-        },
-
-        resetMemoryData() {
-          this.clearTimers();
+        buildDeck() {
           const symbols = SITE_DATA.gameConfig.memoryPairs || ['☕', '🌸', '📖', '🕯️', '🥐', '🌿', '🌙', '🧸'];
-          const pairs = shuffle([...symbols, ...symbols]).map((emoji, idx) => ({ id: idx, emoji }));
-          this.memState = {
+          this.state = {
             phase: 'idle',
-            deck: pairs,
+            deck: shuffle([...symbols, ...symbols]).map((emoji, idx) => ({ id: idx, emoji })),
             flippedIds: [],
             matchedIds: new Set(),
             moves: 0,
-            seconds: 0
+            seconds: 0,
+            locked: false
           };
         },
 
-        renderMemoryGame(container) {
+        start() {
+          this.bag.clearAll();
+          this.buildDeck();
+          this.state.phase = 'playing';
+          this.render();
+        },
+
+        reset() {
+          this.bag.clearAll();
+          this.buildDeck();
+          this.render();
+        },
+
+        render() {
+          if (!this.mount) return;
           const d = dict();
-          container.textContent = '';
+          this.mount.textContent = '';
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this, onBack: this.onBack, onReset: () => this.reset(), ac: this.ac
+          }));
 
-          const movesEl = el('span', { className: 'stat-value tabular', text: String(this.memState.moves) });
-          const timeEl = el('span', { className: 'stat-value tabular', text: formatTime(this.memState.seconds) });
-          const bestEl = el('span', {
-            className: 'stat-value tabular',
-            text: AppState.memoryBestMoves !== null ? `${AppState.memoryBestMoves}` : '—'
-          });
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Start Memory Match' });
+            startBtn.addEventListener('click', () => { GameHelpers.playSfx('click'); this.start(); }, { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'Turn over two cards at a time to uncover all eight cozy pairs in as few moves as possible.' }),
+              startBtn
+            ]));
+            return;
+          }
 
-          const restartBtn = el('button', { type: 'button', className: 'btn btn-secondary', text: d.newGame });
-          restartBtn.addEventListener('click', () => {
-            this.resetMemoryData();
-            this.renderMemoryGame(container);
-          }, { signal: this.ac.signal });
+          const movesEl = el('span', { className: 'stat-value tabular', text: String(this.state.moves) });
+          const timeEl = el('span', { className: 'stat-value tabular', text: formatTime(this.state.seconds) });
+          const bestEl = el('span', { className: 'stat-value tabular', text: AppState.memoryBestMoves !== null ? String(AppState.memoryBestMoves) : '—' });
 
-          const statsBar = el('div', { className: 'memory-stats' }, [
-            el('div', { className: 'stat-cluster' }, [
-              el('div', { className: 'stat-item' }, [el('span', { className: 'stat-label', text: d.moves }), movesEl]),
-              el('div', { className: 'stat-item' }, [el('span', { className: 'stat-label', text: d.elapsed }), timeEl]),
-              el('div', { className: 'stat-item' }, [el('span', { className: 'stat-label', text: d.bestScore }), bestEl])
-            ]),
-            restartBtn
-          ]);
+          this.mount.appendChild(GameHelpers.buildStatsRow([
+            { label: d.moves, valueEl: movesEl },
+            { label: d.elapsed, valueEl: timeEl },
+            { label: d.bestScore, valueEl: bestEl }
+          ]));
 
-          const board = el('div', { className: 'memory-board', role: 'grid', 'aria-label': d.tabMemory });
+          const board = el('div', { className: 'memory-board', role: 'grid', 'aria-label': 'Memory Match board' });
           const winMount = el('div');
+          let timerId = null;
 
-          const syncWinBanner = () => {
-            winMount.textContent = '';
-            if (this.memState.phase === 'won') {
-              winMount.appendChild(el('div', { className: 'memory-win-banner', role: 'status' }, [
-                el('strong', { style: { fontFamily: 'var(--font-display)', fontSize: '1.5rem' }, text: d.memoryWin }),
-                el('span', { className: 'tabular', style: { fontSize: 'var(--text-sm)', color: 'var(--muted-strong)' }, text: `${d.moves}: ${this.memState.moves} · ${d.elapsed}: ${formatTime(this.memState.seconds)}` })
-              ]));
-            }
-          };
-
-          const startMemTimer = () => {
-            if (this.memTimer) return;
-            this.memTimer = setInterval(() => {
-              if (this.memState.phase === 'won' || this.memState.phase === 'idle') {
-                clearInterval(this.memTimer);
-                this.memTimer = null;
+          const startClock = () => {
+            if (timerId !== null) return;
+            timerId = this.bag.setInterval(() => {
+              if (this.state.phase !== 'playing') {
+                this.bag.clearInterval(timerId);
+                timerId = null;
                 return;
               }
-              this.memState.seconds += 1;
-              timeEl.textContent = formatTime(this.memState.seconds);
+              this.state.seconds += 1;
+              timeEl.textContent = formatTime(this.state.seconds);
             }, 1000);
           };
 
-          const cardButtons = new Map();
+          const renderWin = () => {
+            winMount.textContent = '';
+            if (this.state.phase !== 'gameover') return;
+            const playAgainBtn = el('button', { type: 'button', className: 'btn btn-primary', text: d.newGame });
+            playAgainBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            winMount.appendChild(el('div', { className: 'memory-win-banner', role: 'status' }, [
+              el('strong', { style: { fontFamily: 'var(--font-display)', fontSize: '1.5rem' }, text: d.memoryWin }),
+              el('span', { className: 'tabular', style: { fontSize: 'var(--text-sm)', color: 'var(--muted-strong)' }, text: `${d.moves}: ${this.state.moves} · ${d.elapsed}: ${formatTime(this.state.seconds)}` }),
+              el('div', { style: { marginTop: '0.5rem' } }, [playAgainBtn])
+            ]));
+          };
 
+          const cardBtns = new Map();
           const handleFlip = (cardObj, btn) => {
-            // Explicit state guards — never rely on animation delays for safety
-            if (this.memState.phase === 'checking' || this.memState.phase === 'won') return;
-            if (this.memState.matchedIds.has(cardObj.id)) return;
-            if (this.memState.flippedIds.includes(cardObj.id)) return;
+            if (this.state.phase !== 'playing' || this.state.locked) return;
+            if (this.state.matchedIds.has(cardObj.id) || this.state.flippedIds.includes(cardObj.id)) return;
 
-            if (this.memState.phase === 'idle') {
-              this.memState.phase = 'playing';
-              startMemTimer();
-            }
-
-            this.memState.flippedIds.push(cardObj.id);
+            startClock();
+            GameHelpers.playSfx('card-flip');
+            this.state.flippedIds.push(cardObj.id);
             btn.classList.add('is-flipped');
-            btn.setAttribute('aria-label', `${cardObj.emoji}`);
+            btn.setAttribute('aria-label', cardObj.emoji);
 
-            if (this.memState.flippedIds.length === 2) {
-              this.memState.phase = 'checking';
-              this.memState.moves += 1;
-              movesEl.textContent = String(this.memState.moves);
+            if (this.state.flippedIds.length === 2) {
+              this.state.locked = true;
+              this.state.moves += 1;
+              movesEl.textContent = String(this.state.moves);
 
-              const [idA, idB] = this.memState.flippedIds;
-              const cardA = this.memState.deck.find((c) => c.id === idA);
-              const cardB = this.memState.deck.find((c) => c.id === idB);
+              const [idA, idB] = this.state.flippedIds;
+              const cA = this.state.deck.find((c) => c.id === idA);
+              const cB = this.state.deck.find((c) => c.id === idB);
 
-              if (cardA && cardB && cardA.emoji === cardB.emoji) {
-                this.memState.matchedIds.add(idA);
-                this.memState.matchedIds.add(idB);
-                cardButtons.get(idA)?.classList.add('is-matched');
-                cardButtons.get(idB)?.classList.add('is-matched');
-                cardButtons.get(idA)?.setAttribute('disabled', 'true');
-                cardButtons.get(idB)?.setAttribute('disabled', 'true');
-                this.memState.flippedIds = [];
+              if (cA && cB && cA.emoji === cB.emoji) {
+                this.state.matchedIds.add(idA);
+                this.state.matchedIds.add(idB);
+                cardBtns.get(idA)?.classList.add('is-matched');
+                cardBtns.get(idB)?.classList.add('is-matched');
+                cardBtns.get(idA)?.setAttribute('disabled', 'true');
+                cardBtns.get(idB)?.setAttribute('disabled', 'true');
+                this.state.flippedIds = [];
+                this.state.locked = false;
 
-                if (this.memState.matchedIds.size === this.memState.deck.length) {
-                  this.memState.phase = 'won';
-                  if (this.memTimer) { clearInterval(this.memTimer); this.memTimer = null; }
-                  if (AppState.memoryBestMoves === null || this.memState.moves < AppState.memoryBestMoves) {
-                    AppState.memoryBestMoves = this.memState.moves;
+                if (this.state.matchedIds.size === this.state.deck.length) {
+                  this.state.phase = 'gameover';
+                  this.bag.clearAll();
+                  if (AppState.memoryBestMoves === null || this.state.moves < AppState.memoryBestMoves) {
+                    AppState.memoryBestMoves = this.state.moves;
                     bestEl.textContent = String(AppState.memoryBestMoves);
                   }
-                  syncWinBanner();
-                  Toast.show(d.memoryWin, 'success', 3400);
-                  Mochi.say(AppState.lang === 'hinglish'
-                    ? `Shabaash! Sirf ${this.memState.moves} chaal mein saare cards match kar diye!`
-                    : `Woof! You cleared the memory board in ${this.memState.moves} moves!`);
+                  GameHelpers.playSfx('win');
+                  renderWin();
+                  Toast.show(d.memoryWin, 'success', 3200);
                 } else {
-                  this.memState.phase = 'playing';
+                  GameHelpers.playSfx('match');
                 }
               } else {
-                const delay = reducedMotionPreferred() ? 450 : 720;
-                this.checkTimeout = setTimeout(() => {
-                  const btnA = cardButtons.get(idA);
-                  const btnB = cardButtons.get(idB);
-                  if (btnA) { btnA.classList.remove('is-flipped'); btnA.setAttribute('aria-label', `Hidden card ${idA + 1}`); }
-                  if (btnB) { btnB.classList.remove('is-flipped'); btnB.setAttribute('aria-label', `Hidden card ${idB + 1}`); }
-                  this.memState.flippedIds = [];
-                  if (this.memState.phase === 'checking') this.memState.phase = 'playing';
+                GameHelpers.playSfx('mismatch');
+                const delay = reducedMotionPreferred() ? 420 : 680;
+                this.bag.setTimeout(() => {
+                  const bA = cardBtns.get(idA);
+                  const bB = cardBtns.get(idB);
+                  if (bA) { bA.classList.remove('is-flipped'); bA.setAttribute('aria-label', `Hidden card ${idA + 1}`); }
+                  if (bB) { bB.classList.remove('is-flipped'); bB.setAttribute('aria-label', `Hidden card ${idB + 1}`); }
+                  this.state.flippedIds = [];
+                  this.state.locked = false;
                 }, delay);
               }
             }
           };
 
-          this.memState.deck.forEach((cardObj) => {
-            const isMatched = this.memState.matchedIds.has(cardObj.id);
-            const isFlipped = isMatched || this.memState.flippedIds.includes(cardObj.id);
+          this.state.deck.forEach((cardObj) => {
+            const isMatched = this.state.matchedIds.has(cardObj.id);
+            const isFlipped = isMatched || this.state.flippedIds.includes(cardObj.id);
             const btn = el('button', {
               type: 'button',
               className: `memory-card ${isFlipped ? 'is-flipped' : ''} ${isMatched ? 'is-matched' : ''}`.trim(),
@@ -5194,36 +6780,57 @@
               el('span', { className: 'memory-card__face memory-card__front', text: cardObj.emoji, 'aria-hidden': 'true' })
             ]);
             btn.addEventListener('click', () => handleFlip(cardObj, btn), { signal: this.ac.signal });
-            cardButtons.set(cardObj.id, btn);
+            cardBtns.set(cardObj.id, btn);
             board.appendChild(btn);
           });
 
-          if (this.memState.phase === 'playing') startMemTimer();
-          syncWinBanner();
-          container.append(statsBar, board, winMount);
+          renderWin();
+          this.mount.append(board, winMount);
         },
 
-        spawnHeartConfetti(layer) {
-          if (!layer || reducedMotionPreferred()) return;
-          const colors = ['#D99BA8', '#E2A284', '#A394C9', '#D9B778', '#C24B64'];
-          for (let i = 0; i < 16; i++) {
-            const dx = (Math.random() - 0.5) * 260;
-            const rot = (Math.random() - 0.5) * 60;
-            const heart = el('span', {
-              className: 'confetti-heart',
-              text: '♥',
-              'aria-hidden': 'true',
-              style: {
-                left: `${18 + Math.random() * 64}%`,
-                color: colors[i % colors.length],
-                animationDelay: `${i * 45}ms`,
-                '--dx': `${dx}px`,
-                '--rot': `${rot}deg`
-              }
-            });
-            layer.appendChild(heart);
-            setTimeout(() => heart.remove(), 2200);
-          }
+        destroy() {
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.mount = null;
+        }
+      };
+
+      /* ---- GAME 2: FORTUNE COOKIE (Preserved v1 + v2 Contract & SFX) ---- */
+      const FortuneCookieGame = {
+        id: 'cookie',
+        title: 'Fortune Cookie',
+        emoji: '🥠',
+        description: 'Crack illustrated cookies for warm notes and heart rewards every 5.',
+        bestSummary() {
+          return AppState.cookiesOpened > 0 ? `${AppState.cookiesOpened} opened` : 'Heart reward every 5';
+        },
+        ac: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        state: { phase: 'idle', isCracking: false, isCracked: false, lastIdx: -1, fortune: '' },
+
+        init(mount, onBack) {
+          this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
+          this.ac = new AbortController();
+          this.bag = GameHelpers.createBag();
+          this.state = { phase: 'idle', isCracking: false, isCracked: false, lastIdx: -1, fortune: '' };
+          this.render();
+        },
+
+        start() {
+          this.state.phase = 'playing';
+          this.render();
+        },
+
+        reset() {
+          this.bag.clearAll();
+          AppState.cookiesOpened = 0;
+          AppState.lastRewardedCookieCount = 0;
+          this.state = { phase: 'playing', isCracking: false, isCracked: false, lastIdx: -1, fortune: '' };
+          this.render();
         },
 
         buildCookieSVG() {
@@ -5232,71 +6839,106 @@
           svg.setAttribute('class', 'cookie-svg');
           svg.setAttribute('viewBox', '0 0 180 130');
           svg.setAttribute('aria-hidden', 'true');
-
           const plate = document.createElementNS(ns, 'ellipse');
-          plate.setAttribute('cx', '90'); plate.setAttribute('cy', '108');
-          plate.setAttribute('rx', '68'); plate.setAttribute('ry', '14');
-          plate.setAttribute('fill', 'rgba(45,42,46,0.06)');
+          plate.setAttribute('cx', '90'); plate.setAttribute('cy', '108'); plate.setAttribute('rx', '68'); plate.setAttribute('ry', '14'); plate.setAttribute('fill', 'rgba(45,42,46,0.06)');
           svg.appendChild(plate);
-
           const leftG = document.createElementNS(ns, 'g');
           leftG.setAttribute('class', 'cookie-left');
           const pL = document.createElementNS(ns, 'path');
           pL.setAttribute('d', 'M90 30 C52 24, 22 58, 30 92 C36 108, 66 104, 88 84 L92 56 Z');
           pL.setAttribute('fill', '#E8BC84'); pL.setAttribute('stroke', '#8F6235'); pL.setAttribute('stroke-width', '2');
           leftG.appendChild(pL);
-
           const rightG = document.createElementNS(ns, 'g');
           rightG.setAttribute('class', 'cookie-right');
           const pR = document.createElementNS(ns, 'path');
           pR.setAttribute('d', 'M90 30 C128 24, 158 58, 150 92 C144 108, 114 104, 92 84 L88 56 Z');
           pR.setAttribute('fill', '#DFAC6E'); pR.setAttribute('stroke', '#8F6235'); pR.setAttribute('stroke-width', '2');
           rightG.appendChild(pR);
-
           svg.append(leftG, rightG);
           return svg;
         },
 
-        renderCookieGame(container) {
+        spawnHearts(layer) {
+          if (!layer || reducedMotionPreferred()) return;
+          const colors = ['#D99BA8', '#E2A284', '#A394C9', '#D9B778', '#C24B64'];
+          for (let i = 0; i < 16; i++) {
+            const heart = el('span', {
+              className: 'confetti-heart',
+              text: '♥',
+              'aria-hidden': 'true',
+              style: {
+                left: `${18 + Math.random() * 64}%`,
+                color: colors[i % colors.length],
+                animationDelay: `${i * 45}ms`,
+                '--dx': `${(Math.random() - 0.5) * 260}px`,
+                '--rot': `${(Math.random() - 0.5) * 60}deg`
+              }
+            });
+            layer.appendChild(heart);
+            this.bag.setTimeout(() => heart.remove(), 2200);
+          }
+        },
+
+        render() {
+          if (!this.mount) return;
           const d = dict();
-          container.textContent = '';
+          this.mount.textContent = '';
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this, onBack: this.onBack, onReset: () => this.reset(), ac: this.ac
+          }));
+
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Open Cookie Jar' });
+            startBtn.addEventListener('click', () => { GameHelpers.playSfx('click'); this.start(); }, { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: d.cookieRewardHint }),
+              startBtn
+            ]));
+            return;
+          }
+
+          if (this.state.phase === 'gameover') {
+            const againBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Crack More Cookies' });
+            againBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-over-box', role: 'status' }, [
+              el('h3', { style: { fontSize: '1.7rem' }, text: 'Tea Break Complete' }),
+              el('p', { style: { color: 'var(--muted-strong)' }, text: `${d.cookieOpened}: ${AppState.cookiesOpened}` }),
+              againBtn
+            ]));
+            return;
+          }
 
           const confettiLayer = el('div', { className: 'confetti-layer', 'aria-hidden': 'true' });
           const counterEl = el('span', { className: 'tabular', style: { fontWeight: '600' }, text: String(AppState.cookiesOpened) });
-          const slipEl = el('div', {
-            className: 'fortune-slip',
-            role: 'status',
-            'aria-live': 'polite',
-            text: this.cookieState.currentFortune || d.cookiePrompt
-          });
-
+          const slipEl = el('div', { className: 'fortune-slip', role: 'status', 'aria-live': 'polite', text: this.state.fortune || d.cookiePrompt });
           const cookieBtn = el('button', {
             type: 'button',
-            className: `cookie-btn ${this.cookieState.isCracked ? 'is-cracked' : ''}`.trim(),
+            className: `cookie-btn ${this.state.isCracked ? 'is-cracked' : ''}`.trim(),
             'aria-label': d.cookiePrompt
           }, [this.buildCookieSVG()]);
 
-          const resetBtn = el('button', { type: 'button', className: 'btn btn-secondary', text: d.reset });
+          const finishBtn = el('button', { type: 'button', className: 'btn btn-ghost', text: 'Finish Session' });
+          finishBtn.addEventListener('click', () => { this.state.phase = 'gameover'; this.render(); }, { signal: this.ac.signal });
 
-          const crackCookie = () => {
-            if (this.cookieState.isCracking) return;
-            this.cookieState.isCracking = true;
+          cookieBtn.addEventListener('click', () => {
+            if (this.state.isCracking) return;
+            this.state.isCracking = true;
             cookieBtn.disabled = true;
             cookieBtn.classList.remove('is-cracked');
             cookieBtn.classList.add('is-cracking');
+            GameHelpers.playSfx('cookie-crack');
 
-            const dur = reducedMotionPreferred() ? 80 : 420;
-            this.crackTimeout = setTimeout(() => {
+            this.bag.setTimeout(() => {
               const list = SITE_DATA.fortunes || ['Warm light awaits you today.'];
-              let idx = this.cookieState.lastFortuneIdx;
+              let idx = this.state.lastIdx;
               if (list.length > 1) {
-                while (idx === this.cookieState.lastFortuneIdx) idx = Math.floor(Math.random() * list.length);
-              } else { idx = 0; }
+                while (idx === this.state.lastIdx) idx = Math.floor(Math.random() * list.length);
+              } else idx = 0;
 
-              this.cookieState.lastFortuneIdx = idx;
-              this.cookieState.currentFortune = list[idx];
-              this.cookieState.isCracking = false;
-              this.cookieState.isCracked = true;
+              this.state.lastIdx = idx;
+              this.state.fortune = list[idx];
+              this.state.isCracking = false;
+              this.state.isCracked = true;
 
               AppState.cookiesOpened += 1;
               counterEl.textContent = String(AppState.cookiesOpened);
@@ -5305,89 +6947,1693 @@
               cookieBtn.classList.add('is-cracked');
               cookieBtn.disabled = false;
 
-              // Heart confetti reward every 5 cookies — guarded against double-triggering
               const interval = SITE_DATA.gameConfig.fortuneRewardInterval || 5;
               if (AppState.cookiesOpened % interval === 0 && AppState.lastRewardedCookieCount !== AppState.cookiesOpened) {
                 AppState.lastRewardedCookieCount = AppState.cookiesOpened;
-                this.spawnHeartConfetti(confettiLayer);
-                Toast.show(d.cookieRewardToast, 'success', 3600);
-                Mochi.say(AppState.lang === 'hinglish'
-                  ? `Yay!! ${AppState.cookiesOpened} cookies khul gayi — dil wale confetti ka maza lo!`
-                  : `Woof! ${AppState.cookiesOpened} fortunes opened — here comes a shower of warm hearts!`);
+                this.spawnHearts(confettiLayer);
+                GameHelpers.playSfx('win');
+                Toast.show(d.cookieRewardToast, 'success', 3400);
               }
-            }, dur);
-          };
-
-          cookieBtn.addEventListener('click', crackCookie, { signal: this.ac.signal });
-          resetBtn.addEventListener('click', () => {
-            clearTimeout(this.crackTimeout);
-            this.cookieState = { isCracking: false, isCracked: false, lastFortuneIdx: -1, currentFortune: '' };
-            AppState.cookiesOpened = 0;
-            AppState.lastRewardedCookieCount = 0;
-            this.renderCookieGame(container);
+            }, reducedMotionPreferred() ? 80 : 420);
           }, { signal: this.ac.signal });
 
-          const stage = el('div', { className: 'fortune-stage' }, [
+          this.mount.appendChild(el('div', { className: 'fortune-stage' }, [
             confettiLayer,
             el('p', { style: { fontSize: 'var(--text-sm)', color: 'var(--muted-strong)' }, text: d.cookieRewardHint }),
             cookieBtn,
             slipEl,
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--space-5)', flexWrap: 'wrap', justifyContent: 'center' } }, [
+            el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap', justifyContent: 'center' } }, [
               el('span', { style: { fontSize: 'var(--text-sm)', color: 'var(--muted-strong)' } }, [`${d.cookieOpened}: `, counterEl]),
-              resetBtn
+              finishBtn
             ])
-          ]);
-          container.appendChild(stage);
+          ]));
         },
 
-        render(mount) {
-          const d = dict();
-          const panel = el('section', { className: 'game-panel paper-surface stagger-in', role: 'tabpanel' });
+        destroy() {
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.mount = null;
+        }
+      };
 
-          const tabs = [
-            { id: 'memory', label: d.tabMemory },
-            { id: 'cookie', label: d.tabCookie }
-          ];
+      /* ---- GAME 3: TIC-TAC-TOE (Easy + Optimal Minimax Hard Bot) ---- */
+      const TicTacToeGame = {
+        id: 'tictactoe',
+        title: 'Tic-Tac-Toe',
+        emoji: '⭕',
+        description: 'Classic 3×3 board against a cozy Bot with Easy and unbeatable Hard (Minimax) modes.',
+        bestSummary() { return `You ${this.scores.you} · Bot ${this.scores.bot}`; },
+        ac: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        scores: { you: 0, bot: 0, draw: 0 },
+        state: {
+          phase: 'idle',
+          difficulty: 'hard',
+          firstPlayer: 'you', // 'you' | 'bot' | 'random'
+          board: Array(9).fill(''),
+          turn: 'X',
+          winLine: null,
+          winnerText: '',
+          botThinking: false
+        },
 
-          const tabBar = el('div', { className: 'filter-bar', role: 'tablist', 'aria-label': d.gamesTitle },
-            tabs.map((tb) => {
+        WIN_LINES: [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
+        ],
+
+        init(mount, onBack) {
+          this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
+          this.ac = new AbortController();
+          this.bag = GameHelpers.createBag();
+          this.state.phase = 'idle';
+          this.render();
+        },
+
+        checkWinner(board) {
+          for (const line of this.WIN_LINES) {
+            const [a, b, c] = line;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+              return { winner: board[a], line };
+            }
+          }
+          if (board.every((cell) => cell !== '')) return { winner: 'draw', line: null };
+          return null;
+        },
+
+        minimax(board, depth, isMaximizing) {
+          const res = this.checkWinner(board);
+          if (res) {
+            if (res.winner === 'O') return 10 - depth;
+            if (res.winner === 'X') return depth - 10;
+            return 0;
+          }
+          if (isMaximizing) {
+            let best = -Infinity;
+            for (let i = 0; i < 9; i++) {
+              if (!board[i]) {
+                board[i] = 'O';
+                best = Math.max(best, this.minimax(board, depth + 1, false));
+                board[i] = '';
+              }
+            }
+            return best;
+          }
+          let best = Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (!board[i]) {
+              board[i] = 'X';
+              best = Math.min(best, this.minimax(board, depth + 1, true));
+              board[i] = '';
+            }
+          }
+          return best;
+        },
+
+        pickBotMove() {
+          const empties = [];
+          for (let i = 0; i < 9; i++) if (!this.state.board[i]) empties.push(i);
+          if (!empties.length) return -1;
+
+          if (this.state.difficulty === 'easy') {
+            // Valid move with occasional smart block/win
+            if (Math.random() < 0.38) {
+              for (const idx of empties) {
+                this.state.board[idx] = 'O';
+                if (this.checkWinner(this.state.board)?.winner === 'O') { this.state.board[idx] = ''; return idx; }
+                this.state.board[idx] = '';
+              }
+              for (const idx of empties) {
+                this.state.board[idx] = 'X';
+                if (this.checkWinner(this.state.board)?.winner === 'X') { this.state.board[idx] = ''; return idx; }
+                this.state.board[idx] = '';
+              }
+            }
+            return empties[Math.floor(Math.random() * empties.length)];
+          }
+
+          // Hard: Optimal Minimax
+          let bestScore = -Infinity;
+          let bestMoves = [];
+          for (const idx of empties) {
+            this.state.board[idx] = 'O';
+            const score = this.minimax(this.state.board, 0, false);
+            this.state.board[idx] = '';
+            if (score > bestScore) { bestScore = score; bestMoves = [idx]; }
+            else if (score === bestScore) { bestMoves.push(idx); }
+          }
+          return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        },
+
+        startRound() {
+          this.bag.clearAll();
+          const starter = this.state.firstPlayer === 'random'
+            ? (Math.random() < 0.5 ? 'X' : 'O')
+            : (this.state.firstPlayer === 'bot' ? 'O' : 'X');
+          this.state.board = Array(9).fill('');
+          this.state.winLine = null;
+          this.state.winnerText = '';
+          this.state.turn = starter;
+          this.state.phase = 'playing';
+          this.state.botThinking = false;
+          this.render();
+          if (starter === 'O') this.scheduleBotTurn();
+        },
+
+        start() {
+          this.startRound();
+        },
+
+        reset() {
+          this.bag.clearAll();
+          this.scores = { you: 0, bot: 0, draw: 0 };
+          this.startRound();
+        },
+
+        scheduleBotTurn() {
+          if (this.state.phase !== 'playing' || this.state.turn !== 'O') return;
+          this.state.botThinking = true;
+          this.render();
+          this.bag.setTimeout(() => {
+            if (this.state.phase !== 'playing') return;
+            const move = this.pickBotMove();
+            this.state.botThinking = false;
+            if (move >= 0 && !this.state.board[move]) {
+              this.applyMove(move, 'O');
+            }
+          }, reducedMotionPreferred() ? 120 : 380);
+        },
+
+        applyMove(index, mark) {
+          if (this.state.phase !== 'playing' || this.state.board[index]) return;
+          this.state.board[index] = mark;
+          GameHelpers.playSfx('ttt-place');
+
+          const res = this.checkWinner(this.state.board);
+          if (res) {
+            this.state.phase = 'gameover';
+            this.state.winLine = res.line;
+            if (res.winner === 'X') {
+              this.scores.you += 1;
+              this.state.winnerText = 'You won this round!';
+              GameHelpers.playSfx('win');
+            } else if (res.winner === 'O') {
+              this.scores.bot += 1;
+              this.state.winnerText = 'Cozy Bot won this round.';
+              GameHelpers.playSfx('lose');
+            } else {
+              this.scores.draw += 1;
+              this.state.winnerText = 'A peaceful draw!';
+            }
+            this.render();
+            return;
+          }
+
+          this.state.turn = mark === 'X' ? 'O' : 'X';
+          this.render();
+          if (this.state.turn === 'O') this.scheduleBotTurn();
+        },
+
+        render() {
+          if (!this.mount) return;
+          this.mount.textContent = '';
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this, onBack: this.onBack, onReset: () => this.reset(), ac: this.ac
+          }));
+
+          // Difficulty & First-Player controls
+          const diffBar = el('div', { className: 'filter-bar', role: 'group', 'aria-label': 'Difficulty' },
+            ['easy', 'hard'].map((mode) => {
               const btn = el('button', {
                 type: 'button',
-                role: 'tab',
                 className: 'filter-btn',
-                'aria-selected': String(AppState.gamesTab === tb.id),
-                text: tb.label
+                'aria-pressed': String(this.state.difficulty === mode),
+                text: mode === 'easy' ? 'Easy' : 'Hard (Minimax)'
               });
               btn.addEventListener('click', () => {
-                if (AppState.gamesTab === tb.id) return;
-                AppState.gamesTab = tb.id;
-                $$('[role="tab"]', tabBar).forEach((tEl) => tEl.setAttribute('aria-selected', 'false'));
-                btn.setAttribute('aria-selected', 'true');
-                this.clearTimers();
-                if (tb.id === 'memory') this.renderMemoryGame(panel);
-                else this.renderCookieGame(panel);
+                this.state.difficulty = mode;
+                if (this.state.phase !== 'idle') this.startRound();
+                else this.render();
               }, { signal: this.ac.signal });
               return btn;
             })
           );
+
+          const starterBar = el('div', { className: 'filter-bar', role: 'group', 'aria-label': 'First player' },
+            [['you', 'You 1st'], ['bot', 'Bot 1st'], ['random', 'Random']].map(([val, lbl]) => {
+              const btn = el('button', {
+                type: 'button',
+                className: 'filter-btn',
+                'aria-pressed': String(this.state.firstPlayer === val),
+                text: lbl
+              });
+              btn.addEventListener('click', () => {
+                this.state.firstPlayer = val;
+                if (this.state.phase !== 'idle') this.startRound();
+                else this.render();
+              }, { signal: this.ac.signal });
+              return btn;
+            })
+          );
+
+          const controlsRow = el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', justifyContent: 'center', marginBottom: 'var(--space-4)' } }, [diffBar, starterBar]);
+
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Start Match' });
+            startBtn.addEventListener('click', () => { GameHelpers.playSfx('click'); this.start(); }, { signal: this.ac.signal });
+            this.mount.append(controlsRow, el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'You play X, Cozy Bot plays O. Choose Easy for a relaxed game or Hard for optimal Minimax play.' }),
+              startBtn
+            ]));
+            return;
+          }
+
+          this.mount.appendChild(GameHelpers.buildStatsRow([
+            { label: 'You (X)', valueEl: el('span', { className: 'stat-value tabular', text: String(this.scores.you) }) },
+            { label: 'Bot (O)', valueEl: el('span', { className: 'stat-value tabular', text: String(this.scores.bot) }) },
+            { label: 'Draws', valueEl: el('span', { className: 'stat-value tabular', text: String(this.scores.draw) }) }
+          ]));
+          this.mount.appendChild(controlsRow);
+
+          const statusText = this.state.phase === 'gameover'
+            ? this.state.winnerText
+            : (this.state.turn === 'X' ? 'Your turn (X)' : 'Cozy Bot is thinking…');
+          this.mount.appendChild(el('div', { className: 'game-status-banner', role: 'status', 'aria-live': 'polite', text: statusText }));
+
+          const boardEl = el('div', { className: 'ttt-board', role: 'grid', 'aria-label': 'Tic-Tac-Toe 3 by 3 board' },
+            this.state.board.map((cell, idx) => {
+              const isWin = Array.isArray(this.state.winLine) && this.state.winLine.includes(idx);
+              const btn = el('button', {
+                type: 'button',
+                className: `ttt-cell ${isWin ? 'ttt-cell--win' : ''}`.trim(),
+                disabled: Boolean(cell) || this.state.phase !== 'playing' || this.state.turn !== 'X' || this.state.botThinking,
+                'aria-label': `Square ${idx + 1}${cell ? `: ${cell}` : ', empty'}`,
+                text: cell
+              });
+              btn.addEventListener('click', () => this.applyMove(idx, 'X'), { signal: this.ac.signal });
+              return btn;
+            })
+          );
+          this.mount.appendChild(boardEl);
+
+          if (this.state.phase === 'gameover') {
+            const newRoundBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'New Round' });
+            newRoundBtn.addEventListener('click', () => this.startRound(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { style: { display: 'flex', justifyContent: 'center', marginTop: 'var(--space-5)' } }, [newRoundBtn]));
+          }
+        },
+
+        destroy() {
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.mount = null;
+        }
+      };
+
+      /* ---- GAME 4: PASTEL SIMON — COLOR ECHO ---- */
+      const PastelSimonGame = {
+        id: 'simon',
+        title: 'Pastel Simon',
+        emoji: '🎵',
+        description: 'Listen to the soft pastel tones and repeat the growing Color Echo sequence.',
+        bestSummary() {
+          return AppState.gameBestScores.simon > 0 ? `Best: Level ${AppState.gameBestScores.simon}` : 'Audio memory echo';
+        },
+        ac: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        padBtns: [],
+        statusEl: null,
+        levelEl: null,
+        bestEl: null,
+        state: { phase: 'idle', sequence: [], inputIdx: 0, locked: true, level: 0 },
+
+        init(mount, onBack) {
+          this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
+          this.ac = new AbortController();
+          this.bag = GameHelpers.createBag();
+          this.state = { phase: 'idle', sequence: [], inputIdx: 0, locked: true, level: 0 };
+          this.render();
+        },
+
+        start() {
+          this.bag.clearAll();
+          AudioEngine.unlock();
+          this.state = { phase: 'playing', sequence: [], inputIdx: 0, locked: true, level: 0 };
+          this.render();
+          this.nextLevel();
+        },
+
+        reset() {
+          this.bag.clearAll();
+          this.state = { phase: 'idle', sequence: [], inputIdx: 0, locked: true, level: 0 };
+          this.render();
+        },
+
+        flashPad(padId, durationMs = 340) {
+          const btn = this.padBtns[padId];
+          if (btn) btn.classList.add('is-lit');
+          GameHelpers.playSfx(`simon-${padId}`);
+          this.bag.setTimeout(() => {
+            if (btn) btn.classList.remove('is-lit');
+          }, durationMs);
+        },
+
+        nextLevel() {
+          if (this.state.phase !== 'playing') return;
+          this.state.locked = true;
+          this.state.inputIdx = 0;
+          this.state.sequence.push(Math.floor(Math.random() * 4));
+          this.state.level = this.state.sequence.length;
+          if (this.levelEl) this.levelEl.textContent = String(this.state.level);
+          if (this.statusEl) this.statusEl.textContent = `Watch & listen — Level ${this.state.level}`;
+
+          const stepGap = reducedMotionPreferred() ? 420 : 560;
+          this.state.sequence.forEach((padId, idx) => {
+            this.bag.setTimeout(() => {
+              if (this.state.phase !== 'playing') return;
+              this.flashPad(padId, 320);
+            }, 420 + idx * stepGap);
+          });
+
+          // Unlock ONLY after the entire sequence finishes playing
+          const totalWait = 420 + this.state.sequence.length * stepGap + 120;
+          this.bag.setTimeout(() => {
+            if (this.state.phase !== 'playing') return;
+            this.state.locked = false;
+            if (this.statusEl) this.statusEl.textContent = 'Your turn — repeat the pastel notes!';
+          }, totalWait);
+        },
+
+        handlePadPress(padId) {
+          if (this.state.phase !== 'playing' || this.state.locked) return;
+          this.flashPad(padId, 240);
+
+          const expected = this.state.sequence[this.state.inputIdx];
+          if (padId !== expected) {
+            this.state.locked = true;
+            this.state.phase = 'gameover';
+            const completed = Math.max(0, this.state.level - 1);
+            GameHelpers.updateBest('simon', completed);
+            GameHelpers.playSfx('lose');
+            this.bag.setTimeout(() => this.render(), 380);
+            return;
+          }
+
+          this.state.inputIdx += 1;
+          if (this.state.inputIdx >= this.state.sequence.length) {
+            this.state.locked = true;
+            const best = GameHelpers.updateBest('simon', this.state.level);
+            if (this.bestEl) this.bestEl.textContent = String(best);
+            if (this.statusEl) this.statusEl.textContent = `Lovely! Level ${this.state.level} cleared.`;
+            this.bag.setTimeout(() => this.nextLevel(), 750);
+          }
+        },
+
+        render() {
+          if (!this.mount) return;
+          this.mount.textContent = '';
+          this.padBtns = [];
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this, onBack: this.onBack, onReset: () => this.reset(), ac: this.ac
+          }));
+
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Start Color Echo' });
+            startBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'Each pastel pad plays a soft kalimba note. Watch the sequence light up, then echo it back.' }),
+              startBtn
+            ]));
+            return;
+          }
+
+          this.levelEl = el('span', { className: 'stat-value tabular', text: String(this.state.level) });
+          this.bestEl = el('span', { className: 'stat-value tabular', text: String(AppState.gameBestScores.simon || 0) });
+          this.mount.appendChild(GameHelpers.buildStatsRow([
+            { label: 'Level', valueEl: this.levelEl },
+            { label: 'Best Level', valueEl: this.bestEl }
+          ]));
+
+          if (this.state.phase === 'gameover') {
+            const retryBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Play Again' });
+            retryBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-over-box', role: 'status' }, [
+              el('h3', { style: { fontSize: '1.7rem' }, text: 'Sequence Broken' }),
+              el('p', { style: { color: 'var(--muted-strong)' }, text: `You reached Level ${this.state.level}. Session best: Level ${AppState.gameBestScores.simon}.` }),
+              retryBtn
+            ]));
+            return;
+          }
+
+          this.statusEl = el('div', { className: 'game-status-banner', role: 'status', 'aria-live': 'polite', text: 'Get ready…' });
+          this.mount.appendChild(this.statusEl);
+
+          const pads = SITE_DATA.gameConfig.simonPads || [];
+          const board = el('div', { className: 'simon-board' },
+            pads.map((pad) => {
+              const btn = el('button', {
+                type: 'button',
+                className: `simon-pad ${pad.cls}`,
+                'aria-label': `${pad.label} pad (${pad.note})`
+              }, [
+                el('span', { text: pad.label }),
+                el('span', { style: { fontSize: '0.75rem', opacity: '0.7' }, text: pad.note })
+              ]);
+              btn.addEventListener('click', () => this.handlePadPress(pad.id), { signal: this.ac.signal });
+              this.padBtns[pad.id] = btn;
+              return btn;
+            })
+          );
+          this.mount.appendChild(board);
+        },
+
+        destroy() {
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.padBtns = [];
+          this.mount = null;
+        }
+      };
+
+      /* ---- GAME 5: BUBBLE POP ---- */
+      const BubblePopGame = {
+        id: 'bubble',
+        title: 'Bubble Pop',
+        emoji: '🫧',
+        description: 'Pop floating pastel bubbles before the 30-second cozy timer runs out.',
+        bestSummary() {
+          return AppState.gameBestScores.bubble > 0 ? `Best: ${AppState.gameBestScores.bubble} popped` : '30s pastel popper';
+        },
+        ac: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        arenaEl: null,
+        scoreEl: null,
+        timeEl: null,
+        bestEl: null,
+        pool: [],
+        lastFrameTs: 0,
+        spawnAccum: 0,
+        state: { phase: 'idle', score: 0, timeLeft: 30, running: false },
+
+        init(mount, onBack) {
+          this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
+          this.ac = new AbortController();
+          this.bag = GameHelpers.createBag();
+          const dur = (SITE_DATA.gameConfig.bubblePop && SITE_DATA.gameConfig.bubblePop.durationSec) || 30;
+          this.state = { phase: 'idle', score: 0, timeLeft: dur, running: false };
+          this.render();
+        },
+
+        start() {
+          this.bag.clearAll();
+          AudioEngine.unlock();
+          const cfg = SITE_DATA.gameConfig.bubblePop || { durationSec: 30, maxActiveBubbles: 11 };
+          this.state = { phase: 'playing', score: 0, timeLeft: cfg.durationSec, running: true };
+          this.pool = [];
+          this.spawnAccum = 0;
+          this.lastFrameTs = 0;
+          this.render();
+          this.initPool();
+          // Seed a few starter bubbles immediately
+          for (let i = 0; i < 4; i++) this.spawnBubble(true);
+
+          // Countdown timer (1s ticks)
+          this.bag.setInterval(() => {
+            if (!this.state.running) return;
+            this.state.timeLeft = Math.max(0, this.state.timeLeft - 1);
+            if (this.timeEl) this.timeEl.textContent = `${this.state.timeLeft}s`;
+            if (this.state.timeLeft <= 0) {
+              this.finishGame();
+            }
+          }, 1000);
+
+          // Single requestAnimationFrame loop
+          const step = (ts) => {
+            if (!this.state.running) return;
+            if (!this.lastFrameTs) this.lastFrameTs = ts;
+            const dt = Math.min(0.05, (ts - this.lastFrameTs) / 1000);
+            this.lastFrameTs = ts;
+            this.updateBubbles(dt, ts / 1000);
+            this.bag.requestFrame(step);
+          };
+          this.bag.requestFrame(step);
+        },
+
+        reset() {
+          this.bag.clearAll();
+          const dur = (SITE_DATA.gameConfig.bubblePop && SITE_DATA.gameConfig.bubblePop.durationSec) || 30;
+          this.state = { phase: 'idle', score: 0, timeLeft: dur, running: false };
+          this.pool = [];
+          this.render();
+        },
+
+        initPool() {
+          if (!this.arenaEl) return;
+          const cfg = SITE_DATA.gameConfig.bubblePop || { maxActiveBubbles: 11 };
+          const maxCount = cfg.maxActiveBubbles || 11;
+          this.pool = [];
+          for (let i = 0; i < maxCount; i++) {
+            const btn = el('button', {
+              type: 'button',
+              className: 'bubble-item is-popped',
+              'aria-label': 'Pop pastel bubble'
+            });
+            const item = {
+              el: btn,
+              active: false,
+              popped: true,
+              x: 0,
+              y: 400,
+              size: 56,
+              vy: 70,
+              swayAmp: 14,
+              swaySpeed: 1.8,
+              phase: 0,
+              points: 1
+            };
+            const popHandler = (e) => {
+              e.preventDefault();
+              this.popBubble(item);
+            };
+            btn.addEventListener('pointerdown', popHandler, { signal: this.ac.signal });
+            btn.addEventListener('click', (e) => {
+              // Keyboard Enter/Space fallback without double-scoring
+              if (e.detail === 0) this.popBubble(item);
+            }, { signal: this.ac.signal });
+            this.arenaEl.appendChild(btn);
+            this.pool.push(item);
+          }
+        },
+
+        spawnBubble(randomHeight = false) {
+          if (!this.arenaEl || !this.state.running) return;
+          const slot = this.pool.find((b) => !b.active);
+          if (!slot) return;
+          const rect = this.arenaEl.getBoundingClientRect();
+          const width = Math.max(240, rect.width || 560);
+          const height = Math.max(240, rect.height || 360);
+          const palette = (SITE_DATA.gameConfig.bubblePop && SITE_DATA.gameConfig.bubblePop.palette) || [
+            'rgba(245, 206, 218, 0.85)',
+            'rgba(213, 232, 215, 0.85)',
+            'rgba(248, 222, 198, 0.85)'
+          ];
+          const size = Math.round(48 + Math.random() * 26); // >= 48px accessible touch target
+          slot.size = size;
+          slot.x = Math.max(12, Math.random() * (width - size - 24));
+          slot.y = randomHeight ? (height * 0.45 + Math.random() * (height * 0.45)) : (height + size * 0.4);
+          slot.vy = 54 + Math.random() * 62;
+          slot.swayAmp = 10 + Math.random() * 16;
+          slot.swaySpeed = 1.4 + Math.random() * 1.4;
+          slot.phase = Math.random() * Math.PI * 2;
+          slot.points = size < 56 ? 2 : 1;
+          slot.active = true;
+          slot.popped = false;
+
+          slot.el.style.width = `${size}px`;
+          slot.el.style.height = `${size}px`;
+          slot.el.style.background = palette[Math.floor(Math.random() * palette.length)];
+          slot.el.textContent = slot.points === 2 ? '+2' : '';
+          slot.el.style.transform = `translate3d(${slot.x.toFixed(1)}px, ${slot.y.toFixed(1)}px, 0)`;
+          slot.el.classList.remove('is-popped');
+          slot.el.disabled = false;
+        },
+
+        popBubble(item) {
+          if (!this.state.running || !item.active || item.popped) return;
+          item.popped = true;
+          item.active = false;
+          item.el.classList.add('is-popped');
+          item.el.disabled = true;
+          this.state.score += item.points;
+          if (this.scoreEl) this.scoreEl.textContent = String(this.state.score);
+          const best = GameHelpers.updateBest('bubble', this.state.score);
+          if (this.bestEl) this.bestEl.textContent = String(best);
+          GameHelpers.playSfx('bubble-pop');
+        },
+
+        updateBubbles(dt, nowSec) {
+          if (!this.arenaEl) return;
+          const width = Math.max(240, this.arenaEl.clientWidth || 560);
+          this.spawnAccum += dt;
+          if (this.spawnAccum >= 0.42) {
+            this.spawnAccum = 0;
+            this.spawnBubble(false);
+          }
+
+          for (const b of this.pool) {
+            if (!b.active) continue;
+            b.y -= b.vy * dt;
+            const driftX = b.x + Math.sin(nowSec * b.swaySpeed + b.phase) * b.swayAmp;
+            const clampedX = Math.max(6, Math.min(width - b.size - 6, driftX));
+            if (b.y < -b.size - 12) {
+              b.active = false;
+              b.popped = true;
+              b.el.classList.add('is-popped');
+              b.el.disabled = true;
+              continue;
+            }
+            b.el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${b.y.toFixed(1)}px, 0)`;
+          }
+        },
+
+        finishGame() {
+          this.state.running = false;
+          this.state.phase = 'gameover';
+          this.bag.clearAll();
+          GameHelpers.updateBest('bubble', this.state.score);
+          GameHelpers.playSfx(this.state.score >= 10 ? 'win' : 'cookie-crack');
+          Mochi.say(`Pop pop! You popped ${this.state.score} points worth of pastel bubbles!`);
+          this.render();
+        },
+
+        render() {
+          if (!this.mount) return;
+          this.mount.replaceChildren();
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this,
+            onBack: this.onBack,
+            onReset: () => this.reset(),
+            ac: this.ac
+          }));
+
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Start Bubble Pop' });
+            startBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'Tap or click rising pastel bubbles before they float away. Tiny bubbles are worth +2 points! You have 30 gentle seconds.' }),
+              startBtn
+            ]));
+            return;
+          }
+
+          this.scoreEl = el('span', { className: 'stat-value tabular', text: String(this.state.score) });
+          this.timeEl = el('span', { className: 'stat-value tabular', text: `${this.state.timeLeft}s` });
+          this.bestEl = el('span', { className: 'stat-value tabular', text: String(AppState.gameBestScores.bubble || 0) });
+          this.mount.appendChild(GameHelpers.buildStatsRow([
+            { label: 'Score', valueEl: this.scoreEl },
+            { label: 'Time Left', valueEl: this.timeEl },
+            { label: 'Best', valueEl: this.bestEl }
+          ]));
+
+          if (this.state.phase === 'gameover') {
+            const playAgainBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Play Again' });
+            playAgainBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-over-box', role: 'status' }, [
+              el('h3', { style: { fontSize: '1.75rem' }, text: 'Time’s Up!' }),
+              el('p', { style: { color: 'var(--muted-strong)' }, text: `Final score: ${this.state.score} points · Session best: ${AppState.gameBestScores.bubble || 0}.` }),
+              playAgainBtn
+            ]));
+            return;
+          }
+
+          this.arenaEl = el('div', { className: 'bubble-arena', role: 'region', 'aria-label': 'Floating pastel bubbles play area' });
+          this.mount.appendChild(this.arenaEl);
+        },
+
+        destroy() {
+          this.state.running = false;
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.pool = [];
+          this.arenaEl = null;
+          this.mount = null;
+        }
+      };
+
+      /* ---- GAME 6: ROCK PAPER SCISSORS (BEST OF 5) ---- */
+      const RockPaperScissorsGame = {
+        id: 'rps',
+        title: 'Rock Paper Scissors',
+        emoji: '✌️',
+        description: 'Classic best-of-5 match (first to 3 wins) with streak tracking.',
+        bestSummary() {
+          return AppState.gameBestScores.rpsStreak > 0 ? `Best streak: ${AppState.gameBestScores.rpsStreak}` : 'First to 3 wins';
+        },
+        ac: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        CHOICES: [
+          { id: 'rock', label: 'Rock', emoji: '✊', beats: 'scissors' },
+          { id: 'paper', label: 'Paper', emoji: '✋', beats: 'rock' },
+          { id: 'scissors', label: 'Scissors', emoji: '✌️', beats: 'paper' }
+        ],
+        state: {
+          phase: 'idle',
+          playerWins: 0,
+          botWins: 0,
+          draws: 0,
+          streak: 0,
+          locked: false,
+          playerPick: null,
+          botPick: null,
+          banner: 'Choose Rock, Paper, or Scissors to begin!'
+        },
+
+        init(mount, onBack) {
+          this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
+          this.ac = new AbortController();
+          this.bag = GameHelpers.createBag();
+          this.resetState('idle');
+          this.render();
+        },
+
+        resetState(phase) {
+          this.state = {
+            phase,
+            playerWins: 0,
+            botWins: 0,
+            draws: 0,
+            streak: 0,
+            locked: false,
+            playerPick: null,
+            botPick: null,
+            banner: 'First to 3 round wins takes the cozy trophy!'
+          };
+        },
+
+        start() {
+          this.bag.clearAll();
+          AudioEngine.unlock();
+          this.resetState('playing');
+          this.render();
+        },
+
+        reset() {
+          this.bag.clearAll();
+          this.resetState('idle');
+          this.render();
+        },
+
+        playRound(choiceId) {
+          if (this.state.phase !== 'playing' || this.state.locked) return;
+          const playerObj = this.CHOICES.find((c) => c.id === choiceId);
+          if (!playerObj) return;
+          this.state.locked = true;
+          GameHelpers.playSfx('ttt-place');
+
+          // Show shaking hands briefly before reveal
+          this.state.playerPick = { emoji: '✊', label: '…' };
+          this.state.botPick = { emoji: '✊', label: '…' };
+          this.state.banner = 'Rock… Paper… Scissors…';
+          this.render(true);
+
+          this.bag.setTimeout(() => {
+            if (this.state.phase !== 'playing') return;
+            const botObj = this.CHOICES[Math.floor(Math.random() * this.CHOICES.length)];
+            this.state.playerPick = playerObj;
+            this.state.botPick = botObj;
+
+            if (playerObj.id === botObj.id) {
+              this.state.draws += 1;
+              this.state.banner = `Draw! Both picked ${playerObj.label}.`;
+              GameHelpers.playSfx('click');
+            } else if (playerObj.beats === botObj.id) {
+              this.state.playerWins += 1;
+              this.state.streak += 1;
+              GameHelpers.updateBest('rpsStreak', this.state.streak);
+              this.state.banner = `You win the round! ${playerObj.label} beats ${botObj.label}.`;
+              GameHelpers.playSfx('match');
+            } else {
+              this.state.botWins += 1;
+              this.state.streak = 0;
+              this.state.banner = `Bot wins the round! ${botObj.label} beats ${playerObj.label}.`;
+              GameHelpers.playSfx('mismatch');
+            }
+
+            const targetWins = SITE_DATA.gameConfig.rpsMatchWins || 3;
+            if (this.state.playerWins >= targetWins || this.state.botWins >= targetWins) {
+              this.state.phase = 'gameover';
+              this.state.locked = false;
+              const playerWonMatch = this.state.playerWins >= targetWins;
+              GameHelpers.playSfx(playerWonMatch ? 'win' : 'lose');
+              Mochi.say(playerWonMatch ? 'Woof! Best-of-5 champion!' : 'Close match! Fancy a rematch?');
+              this.render(false);
+              return;
+            }
+
+            this.state.locked = false;
+            this.render(false);
+          }, 360);
+        },
+
+        render(shaking = false) {
+          if (!this.mount) return;
+          this.mount.replaceChildren();
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this,
+            onBack: this.onBack,
+            onReset: () => this.reset(),
+            ac: this.ac
+          }));
+
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Start Best-of-5 Match' });
+            startBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'Pick Rock ✊, Paper ✋, or Scissors ✌️. First to 3 round wins claims the match while building your winning streak.' }),
+              startBtn
+            ]));
+            return;
+          }
+
+          this.mount.appendChild(GameHelpers.buildStatsRow([
+            { label: 'You', valueEl: el('span', { className: 'stat-value tabular', text: String(this.state.playerWins) }) },
+            { label: 'Bot', valueEl: el('span', { className: 'stat-value tabular', text: String(this.state.botWins) }) },
+            { label: 'Draws', valueEl: el('span', { className: 'stat-value tabular', text: String(this.state.draws) }) },
+            { label: 'Streak', valueEl: el('span', { className: 'stat-value tabular', text: String(this.state.streak) }) },
+            { label: 'Best Streak', valueEl: el('span', { className: 'stat-value tabular', text: String(AppState.gameBestScores.rpsStreak || 0) }) }
+          ]));
+
+          const arena = el('div', { className: 'rps-arena' }, [
+            el('div', {}, [
+              el('div', { className: 'stat-label', text: 'You' }),
+              el('div', { className: `rps-pick-emoji ${shaking ? 'is-shaking' : ''}`, text: this.state.playerPick ? this.state.playerPick.emoji : '✨' }),
+              el('div', { style: { fontSize: '0.8rem', color: 'var(--muted)' }, text: this.state.playerPick ? this.state.playerPick.label : 'Ready' })
+            ]),
+            el('div', { style: { fontFamily: 'var(--font-display)', fontSize: '1.35rem', color: 'var(--muted)' }, text: 'vs' }),
+            el('div', {}, [
+              el('div', { className: 'stat-label', text: 'Cozy Bot' }),
+              el('div', { className: `rps-pick-emoji ${shaking ? 'is-shaking' : ''}`, text: this.state.botPick ? this.state.botPick.emoji : '🌿' }),
+              el('div', { style: { fontSize: '0.8rem', color: 'var(--muted)' }, text: this.state.botPick ? this.state.botPick.label : 'Waiting' })
+            ])
+          ]);
+          this.mount.appendChild(arena);
+
+          this.mount.appendChild(el('div', { className: 'game-status-banner', role: 'status', 'aria-live': 'polite', text: this.state.banner }));
+
+          if (this.state.phase === 'gameover') {
+            const won = this.state.playerWins >= (SITE_DATA.gameConfig.rpsMatchWins || 3);
+            const rematchBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Play Another Match' });
+            rematchBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-over-box', role: 'status' }, [
+              el('h3', { style: { fontSize: '1.75rem' }, text: won ? 'You Won the Match!' : 'Cozy Bot Takes This Match' }),
+              el('p', { style: { color: 'var(--muted-strong)' }, text: `Final score ${this.state.playerWins} – ${this.state.botWins} (${this.state.draws} draws).` }),
+              rematchBtn
+            ]));
+            return;
+          }
+
+          const choiceRow = el('div', { className: 'rps-choices' },
+            this.CHOICES.map((c) => {
+              const btn = el('button', {
+                type: 'button',
+                className: 'rps-btn',
+                disabled: this.state.locked,
+                'aria-label': `Choose ${c.label}`
+              }, [
+                el('span', { text: c.emoji, 'aria-hidden': 'true' }),
+                el('span', { text: c.label })
+              ]);
+              btn.addEventListener('click', () => this.playRound(c.id), { signal: this.ac.signal });
+              return btn;
+            })
+          );
+          this.mount.appendChild(choiceRow);
+        },
+
+        destroy() {
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.mount = null;
+        }
+      };
+
+      /* ---- GAME 7: WORD SCRAMBLE (SITE_DATA.words) ---- */
+      const WordScrambleGame = {
+        id: 'scramble',
+        title: 'Word Scramble',
+        emoji: '🔤',
+        description: 'Unscramble cozy words with gentle hints, skip reveal, and streak scoring.',
+        bestSummary() {
+          return AppState.gameBestScores.scramble > 0 ? `Best: ${AppState.gameBestScores.scramble} solved` : 'Cozy word puzzle';
+        },
+        ac: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        state: {
+          phase: 'idle',
+          deck: [],
+          index: 0,
+          currentEntry: null,
+          scrambled: '',
+          score: 0,
+          solved: 0,
+          skipped: 0,
+          hintShown: false,
+          solvedCurrent: false,
+          feedback: ''
+        },
+
+        init(mount, onBack) {
+          this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
+          this.ac = new AbortController();
+          this.bag = GameHelpers.createBag();
+          this.state = {
+            phase: 'idle',
+            deck: [],
+            index: 0,
+            currentEntry: null,
+            scrambled: '',
+            score: 0,
+            solved: 0,
+            skipped: 0,
+            hintShown: false,
+            solvedCurrent: false,
+            feedback: ''
+          };
+          this.render();
+        },
+
+        scrambleWord(word) {
+          const clean = String(word || '').trim();
+          if (clean.length <= 1) return clean;
+          const uniqueChars = new Set(clean.toLowerCase().split(''));
+          if (uniqueChars.size <= 1) return clean;
+          const chars = clean.split('');
+          for (let attempt = 0; attempt < 24; attempt++) {
+            const candidate = shuffle(chars).join('');
+            if (candidate.toLowerCase() !== clean.toLowerCase()) return candidate;
+          }
+          // Deterministic rotation fallback guaranteed different when >1 unique character
+          return clean.slice(1) + clean[0];
+        },
+
+        loadWord(idx) {
+          const list = this.state.deck;
+          if (!list.length) {
+            this.state.currentEntry = null;
+            this.state.scrambled = '';
+            return;
+          }
+          const safeIdx = idx % list.length;
+          this.state.index = safeIdx;
+          this.state.currentEntry = list[safeIdx];
+          this.state.scrambled = this.scrambleWord(this.state.currentEntry.word);
+          this.state.hintShown = false;
+          this.state.solvedCurrent = false;
+          this.state.feedback = '';
+        },
+
+        start() {
+          this.bag.clearAll();
+          AudioEngine.unlock();
+          const sourceWords = Array.isArray(SITE_DATA.words)
+            ? SITE_DATA.words.filter((w) => w && typeof w.word === 'string' && w.word.trim().length > 0)
+            : [];
+          this.state = {
+            phase: 'playing',
+            deck: shuffle(sourceWords),
+            index: 0,
+            currentEntry: null,
+            scrambled: '',
+            score: 0,
+            solved: 0,
+            skipped: 0,
+            hintShown: false,
+            solvedCurrent: false,
+            feedback: ''
+          };
+          this.loadWord(0);
+          this.render();
+        },
+
+        reset() {
+          this.bag.clearAll();
+          this.state.phase = 'idle';
+          this.state.score = 0;
+          this.state.solved = 0;
+          this.state.skipped = 0;
+          this.state.feedback = '';
+          this.render();
+        },
+
+        nextWord() {
+          if (!this.state.deck.length) return;
+          this.bag.clearAll();
+          if (this.state.index + 1 >= this.state.deck.length) {
+            this.state.deck = shuffle(this.state.deck);
+            this.loadWord(0);
+          } else {
+            this.loadWord(this.state.index + 1);
+          }
+          this.render();
+        },
+
+        handleSubmit(rawGuess) {
+          if (this.state.phase !== 'playing' || !this.state.currentEntry || this.state.solvedCurrent) return;
+          const guess = String(rawGuess || '').trim().toLowerCase();
+          const target = this.state.currentEntry.word.trim().toLowerCase();
+          if (!guess) {
+            this.state.feedback = 'Type a word first, then press Check.';
+            this.render();
+            return;
+          }
+          if (guess === target) {
+            this.state.solvedCurrent = true;
+            this.state.score += 1;
+            this.state.solved += 1;
+            GameHelpers.updateBest('scramble', this.state.score);
+            this.state.feedback = `Correct! The word is “${this.state.currentEntry.word}”. Loading next word…`;
+            GameHelpers.playSfx('match');
+            if (this.state.solved % 3 === 0) {
+              Mochi.say(`Clever! ${this.state.solved} cozy words unscrambled!`);
+            }
+            this.render();
+            this.bag.setTimeout(() => {
+              if (this.state.phase === 'playing') this.nextWord();
+            }, 950);
+          } else {
+            this.state.feedback = 'Not quite that one — try again or peek at a hint!';
+            GameHelpers.playSfx('mismatch');
+            this.render();
+          }
+        },
+
+        handleSkip() {
+          if (this.state.phase !== 'playing' || !this.state.currentEntry || this.state.solvedCurrent) return;
+          this.state.solvedCurrent = true;
+          this.state.skipped += 1;
+          this.state.feedback = `Skipped — the word was “${this.state.currentEntry.word}”. Next word coming up…`;
+          GameHelpers.playSfx('click');
+          this.render();
+          this.bag.setTimeout(() => {
+            if (this.state.phase === 'playing') this.nextWord();
+          }, 1200);
+        },
+
+        finishSession() {
+          this.bag.clearAll();
+          this.state.phase = 'gameover';
+          GameHelpers.updateBest('scramble', this.state.score);
+          GameHelpers.playSfx(this.state.score > 0 ? 'win' : 'click');
+          this.render();
+        },
+
+        render() {
+          if (!this.mount) return;
+          this.mount.replaceChildren();
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this,
+            onBack: this.onBack,
+            onReset: () => this.reset(),
+            ac: this.ac
+          }));
+
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Start Word Scramble' });
+            startBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'Unscramble soft everyday words like Tea, Blanket, Candle, and Meadow. Use Hint if you need a clue, or Skip to reveal the answer.' }),
+              startBtn
+            ]));
+            return;
+          }
+
+          this.mount.appendChild(GameHelpers.buildStatsRow([
+            { label: 'Score', valueEl: el('span', { className: 'stat-value tabular', text: String(this.state.score) }) },
+            { label: 'Skipped', valueEl: el('span', { className: 'stat-value tabular', text: String(this.state.skipped) }) },
+            { label: 'Best', valueEl: el('span', { className: 'stat-value tabular', text: String(AppState.gameBestScores.scramble || 0) }) }
+          ]));
+
+          if (this.state.phase === 'gameover') {
+            const againBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Play Again' });
+            againBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-over-box', role: 'status' }, [
+              el('h3', { style: { fontSize: '1.75rem' }, text: 'Session Summary' }),
+              el('p', { style: { color: 'var(--muted-strong)' }, text: `You unscrambled ${this.state.solved} word${this.state.solved === 1 ? '' : 's'} (skipped ${this.state.skipped}). Best score: ${AppState.gameBestScores.scramble || 0}.` }),
+              againBtn
+            ]));
+            return;
+          }
+
+          if (!this.state.currentEntry) {
+            this.mount.appendChild(el('div', { className: 'game-over-box', role: 'status' }, [
+              el('h3', { style: { fontSize: '1.5rem' }, text: 'No Words Available' }),
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'Add entries to SITE_DATA.words to play Word Scramble.' })
+            ]));
+            return;
+          }
+
+          const input = el('input', {
+            type: 'text',
+            className: 'scramble-input',
+            placeholder: 'Type your answer…',
+            autocomplete: 'off',
+            spellcheck: 'false',
+            disabled: this.state.solvedCurrent,
+            'aria-label': 'Unscrambled word guess'
+          });
+
+          const submitBtn = el('button', {
+            type: 'submit',
+            className: 'btn btn-primary',
+            disabled: this.state.solvedCurrent,
+            text: 'Check'
+          });
+
+          const form = el('form', { className: 'scramble-form' }, [input, submitBtn]);
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleSubmit(input.value);
+          }, { signal: this.ac.signal });
+
+          const hintBtn = el('button', {
+            type: 'button',
+            className: 'btn btn-secondary',
+            disabled: this.state.hintShown || this.state.solvedCurrent,
+            text: 'Hint'
+          });
+          hintBtn.addEventListener('click', () => {
+            this.state.hintShown = true;
+            GameHelpers.playSfx('click');
+            this.render();
+          }, { signal: this.ac.signal });
+
+          const skipBtn = el('button', {
+            type: 'button',
+            className: 'btn btn-secondary',
+            disabled: this.state.solvedCurrent,
+            text: 'Skip'
+          });
+          skipBtn.addEventListener('click', () => this.handleSkip(), { signal: this.ac.signal });
+
+          const newWordBtn = el('button', { type: 'button', className: 'btn btn-secondary', text: 'New Word' });
+          newWordBtn.addEventListener('click', () => {
+            GameHelpers.playSfx('click');
+            this.nextWord();
+          }, { signal: this.ac.signal });
+
+          const finishBtn = el('button', { type: 'button', className: 'btn btn-secondary', text: 'Finish' });
+          finishBtn.addEventListener('click', () => this.finishSession(), { signal: this.ac.signal });
+
+          const cardChildren = [
+            el('span', { className: 'stat-label', text: 'Unscramble this cozy word' }),
+            el('div', { className: 'scramble-letters', 'aria-live': 'polite', text: this.state.scrambled }),
+            form
+          ];
+
+          if (this.state.hintShown && this.state.currentEntry.hint) {
+            cardChildren.push(el('p', {
+              style: { fontSize: '0.88rem', color: 'var(--accent)', fontStyle: 'italic' },
+              text: `Hint: ${this.state.currentEntry.hint} (starts with “${this.state.currentEntry.word[0].toUpperCase()}”)`
+            }));
+          }
+
+          if (this.state.feedback) {
+            cardChildren.push(el('div', {
+              className: 'game-status-banner',
+              style: { marginBottom: '0' },
+              role: 'status',
+              'aria-live': 'polite',
+              text: this.state.feedback
+            }));
+          }
+
+          cardChildren.push(el('div', { className: 'game-shell-actions', style: { justifyContent: 'center' } }, [
+            hintBtn, skipBtn, newWordBtn, finishBtn
+          ]));
+
+          this.mount.appendChild(el('div', { className: 'scramble-card' }, cardChildren));
+          if (!this.state.solvedCurrent) {
+            this.bag.setTimeout(() => { try { input.focus(); } catch (_) {} }, 20);
+          }
+        },
+
+        destroy() {
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.mount = null;
+        }
+      };
+
+      /* ---- GAME 8: CATCH THE HEARTS (CANVAS + POINTER & KEYBOARD) ---- */
+      const CatchHeartsGame = {
+        id: 'catch',
+        title: 'Catch the Hearts',
+        emoji: '💖',
+        description: 'Glide your woven basket to catch falling hearts and dodge rain clouds.',
+        bestSummary() {
+          return AppState.gameBestScores.catch > 0 ? `Best: ${AppState.gameBestScores.catch} hearts` : '3 lives · Canvas';
+        },
+        ac: null,
+        bag: null,
+        mount: null,
+        onBack: null,
+        canvas: null,
+        ctx2d: null,
+        scoreEl: null,
+        livesEl: null,
+        bestEl: null,
+        keys: { left: false, right: false },
+        pointerActive: false,
+        lastFrameTs: 0,
+        spawnAccum: 0,
+        width: 600,
+        height: 380,
+        basket: { x: 254, w: 92, h: 22 },
+        objects: [],
+        state: { phase: 'idle', score: 0, lives: 3, running: false },
+
+        init(mount, onBack) {
+          this.destroy();
+          this.mount = mount;
+          this.onBack = onBack;
+          this.ac = new AbortController();
+          this.bag = GameHelpers.createBag();
+          const cfg = SITE_DATA.gameConfig.catchHearts || { lives: 3, basketWidth: 92, basketHeight: 22 };
+          this.basket = { x: 254, w: cfg.basketWidth || 92, h: cfg.basketHeight || 22 };
+          this.keys = { left: false, right: false };
+          this.objects = [];
+          this.state = { phase: 'idle', score: 0, lives: cfg.lives || 3, running: false };
+          this.render();
+        },
+
+        start() {
+          this.bag.clearAll();
+          AudioEngine.unlock();
+          const cfg = SITE_DATA.gameConfig.catchHearts || { lives: 3, basketWidth: 92, basketHeight: 22 };
+          this.keys = { left: false, right: false };
+          this.pointerActive = false;
+          this.objects = [];
+          this.spawnAccum = 0;
+          this.lastFrameTs = 0;
+          this.state = { phase: 'playing', score: 0, lives: cfg.lives || 3, running: true };
+          this.render();
+          this.setupCanvas();
+          this.bindControls();
+
+          const loop = (ts) => {
+            if (!this.state.running) return;
+            if (!this.lastFrameTs) this.lastFrameTs = ts;
+            const dt = Math.min(0.05, (ts - this.lastFrameTs) / 1000);
+            this.lastFrameTs = ts;
+            this.update(dt);
+            this.draw();
+            if (this.state.running) this.bag.requestFrame(loop);
+          };
+          this.bag.requestFrame(loop);
+        },
+
+        reset() {
+          this.state.running = false;
+          this.bag.clearAll();
+          const cfg = SITE_DATA.gameConfig.catchHearts || { lives: 3 };
+          this.objects = [];
+          this.keys = { left: false, right: false };
+          this.state = { phase: 'idle', score: 0, lives: cfg.lives || 3, running: false };
+          this.render();
+        },
+
+        setupCanvas() {
+          if (!this.canvas) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.width = Math.max(280, Math.round(rect.width || 600));
+          this.height = Math.max(260, Math.round(rect.height || 380));
+          this.canvas.width = Math.round(this.width * dpr);
+          this.canvas.height = Math.round(this.height * dpr);
+          this.ctx2d = this.canvas.getContext('2d');
+          if (this.ctx2d) this.ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this.basket.x = (this.width - this.basket.w) / 2;
+        },
+
+        moveBasketToClientX(clientX) {
+          if (!this.canvas) return;
+          const rect = this.canvas.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          const relX = ((clientX - rect.left) / rect.width) * this.width;
+          this.basket.x = Math.max(8, Math.min(this.width - this.basket.w - 8, relX - this.basket.w / 2));
+        },
+
+        bindControls() {
+          if (!this.canvas) return;
+          const sig = { signal: this.ac.signal };
+
+          this.canvas.addEventListener('pointerdown', (e) => {
+            if (!this.state.running) return;
+            e.preventDefault();
+            this.pointerActive = true;
+            try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            this.moveBasketToClientX(e.clientX);
+          }, sig);
+
+          this.canvas.addEventListener('pointermove', (e) => {
+            if (!this.state.running) return;
+            if (this.pointerActive || e.pointerType === 'mouse') {
+              this.moveBasketToClientX(e.clientX);
+            }
+          }, sig);
+
+          const releasePtr = () => { this.pointerActive = false; };
+          this.canvas.addEventListener('pointerup', releasePtr, sig);
+          this.canvas.addEventListener('pointercancel', releasePtr, sig);
+
+          window.addEventListener('keydown', (e) => {
+            if (!this.state.running) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+              if (e.key === 'ArrowLeft') e.preventDefault();
+              this.keys.left = true;
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+              if (e.key === 'ArrowRight') e.preventDefault();
+              this.keys.right = true;
+            }
+          }, sig);
+
+          window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = false;
+          }, sig);
+
+          window.addEventListener('resize', () => {
+            if (this.state.running) this.setupCanvas();
+          }, sig);
+        },
+
+        spawnFallingObject() {
+          const maxObjects = (SITE_DATA.gameConfig.catchHearts && SITE_DATA.gameConfig.catchHearts.maxObjects) || 9;
+          if (this.objects.length >= maxObjects) return;
+          const isCloud = Math.random() < Math.min(0.36, 0.24 + this.state.score * 0.004);
+          const speedBoost = Math.min(95, this.state.score * 2.5);
+          this.objects.push({
+            type: isCloud ? 'cloud' : 'heart',
+            x: 24 + Math.random() * Math.max(40, this.width - 48),
+            y: -24,
+            radius: isCloud ? 18 : 16,
+            vy: (isCloud ? 132 : 116) + Math.random() * 58 + speedBoost,
+            sway: (Math.random() - 0.5) * 28
+          });
+        },
+
+        update(dt) {
+          const basketSpeed = 380;
+          if (this.keys.left) this.basket.x -= basketSpeed * dt;
+          if (this.keys.right) this.basket.x += basketSpeed * dt;
+          this.basket.x = Math.max(8, Math.min(this.width - this.basket.w - 8, this.basket.x));
+
+          this.spawnAccum += dt;
+          const interval = Math.max(0.42, 0.85 - this.state.score * 0.012);
+          if (this.spawnAccum >= interval) {
+            this.spawnAccum = 0;
+            this.spawnFallingObject();
+          }
+
+          const basketTop = this.height - 40;
+          const basketBottom = basketTop + this.basket.h;
+          const remaining = [];
+
+          for (const obj of this.objects) {
+            obj.y += obj.vy * dt;
+            obj.x = Math.max(18, Math.min(this.width - 18, obj.x + obj.sway * dt));
+
+            const withinX = obj.x + obj.radius * 0.7 >= this.basket.x && obj.x - obj.radius * 0.7 <= this.basket.x + this.basket.w;
+            const withinY = obj.y + obj.radius * 0.7 >= basketTop && obj.y - obj.radius * 0.7 <= basketBottom;
+
+            if (withinX && withinY) {
+              if (obj.type === 'heart') {
+                this.state.score += 1;
+                if (this.scoreEl) this.scoreEl.textContent = String(this.state.score);
+                const best = GameHelpers.updateBest('catch', this.state.score);
+                if (this.bestEl) this.bestEl.textContent = String(best);
+                GameHelpers.playSfx('heart-catch');
+              } else {
+                this.state.lives = Math.max(0, this.state.lives - 1);
+                if (this.livesEl) this.livesEl.textContent = '❤️'.repeat(this.state.lives) || '0';
+                GameHelpers.playSfx('rain-hit');
+                if (this.state.lives <= 0) {
+                  this.finishGame();
+                  return;
+                }
+              }
+              continue;
+            }
+
+            if (obj.y < this.height + 32) {
+              remaining.push(obj);
+            }
+          }
+          this.objects = remaining;
+        },
+
+        draw() {
+          const c = this.ctx2d;
+          if (!c) return;
+          c.clearRect(0, 0, this.width, this.height);
+
+          // Soft falling items
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          for (const obj of this.objects) {
+            c.font = obj.type === 'heart' ? '26px sans-serif' : '28px sans-serif';
+            c.fillText(obj.type === 'heart' ? '💖' : '🌧️', obj.x, obj.y);
+          }
+
+          // Woven pastel basket
+          const bx = this.basket.x;
+          const by = this.height - 40;
+          const bw = this.basket.w;
+          const bh = this.basket.h;
+
+          c.save();
+          c.fillStyle = '#C99B8E';
+          c.strokeStyle = '#6D544D';
+          c.lineWidth = 2;
+          c.beginPath();
+          c.roundRect ? c.roundRect(bx, by, bw, bh, 11) : c.rect(bx, by, bw, bh);
+          c.fill();
+          c.stroke();
+
+          // Subtle basket weave lines
+          c.strokeStyle = 'rgba(255, 250, 244, 0.55)';
+          c.lineWidth = 1.5;
+          for (let sx = bx + 16; sx < bx + bw - 10; sx += 16) {
+            c.beginPath();
+            c.moveTo(sx, by + 4);
+            c.lineTo(sx, by + bh - 4);
+            c.stroke();
+          }
+          c.restore();
+        },
+
+        finishGame() {
+          this.state.running = false;
+          this.state.phase = 'gameover';
+          this.bag.clearAll();
+          GameHelpers.updateBest('catch', this.state.score);
+          GameHelpers.playSfx(this.state.score >= 8 ? 'win' : 'lose');
+          Mochi.say(`You caught ${this.state.score} cozy hearts before the rain clouds rolled in!`);
+          this.render();
+        },
+
+        render() {
+          if (!this.mount) return;
+          this.mount.replaceChildren();
+          this.mount.appendChild(GameHelpers.buildShellBar({
+            game: this,
+            onBack: this.onBack,
+            onReset: () => this.reset(),
+            ac: this.ac
+          }));
+
+          if (this.state.phase === 'idle') {
+            const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Start Catching Hearts' });
+            startBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-intro-box' }, [
+              el('p', { style: { color: 'var(--muted-strong)' }, text: 'Slide with mouse/touch or press Arrow Left/Right (or A / D) to catch falling 💖 hearts (+1) and avoid 🌧️ rain clouds (-1 life).' }),
+              startBtn
+            ]));
+            return;
+          }
+
+          this.scoreEl = el('span', { className: 'stat-value tabular', text: String(this.state.score) });
+          this.livesEl = el('span', { className: 'stat-value', text: '❤️'.repeat(this.state.lives) || '0' });
+          this.bestEl = el('span', { className: 'stat-value tabular', text: String(AppState.gameBestScores.catch || 0) });
+          this.mount.appendChild(GameHelpers.buildStatsRow([
+            { label: 'Score', valueEl: this.scoreEl },
+            { label: 'Lives', valueEl: this.livesEl },
+            { label: 'Best', valueEl: this.bestEl }
+          ]));
+
+          if (this.state.phase === 'gameover') {
+            const retryBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Play Again' });
+            retryBtn.addEventListener('click', () => this.start(), { signal: this.ac.signal });
+            this.mount.appendChild(el('div', { className: 'game-over-box', role: 'status' }, [
+              el('h3', { style: { fontSize: '1.75rem' }, text: 'Rainy Finish!' }),
+              el('p', { style: { color: 'var(--muted-strong)' }, text: `You caught ${this.state.score} heart${this.state.score === 1 ? '' : 's'} · Session best: ${AppState.gameBestScores.catch || 0}.` }),
+              retryBtn
+            ]));
+            return;
+          }
+
+          this.canvas = el('canvas', {
+            className: 'catch-canvas',
+            role: 'img',
+            'aria-label': 'Catch the Hearts game canvas — use mouse, touch, or Left and Right arrows to move the basket'
+          });
+          const arena = el('div', { className: 'catch-arena' }, [this.canvas]);
+          this.mount.appendChild(arena);
+          this.mount.appendChild(el('p', {
+            style: { textAlign: 'center', fontSize: '0.82rem', color: 'var(--muted)', marginTop: '0.75rem' },
+            text: 'Controls: Drag/move pointer over the sky, or press ← / → (A / D) keys.'
+          }));
+        },
+
+        destroy() {
+          this.state.running = false;
+          if (this.bag) { this.bag.clearAll(); this.bag = null; }
+          if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.objects = [];
+          this.canvas = null;
+          this.ctx2d = null;
+          this.mount = null;
+        }
+      };
+
+      /* ---- ALL 8 MINI GAMES REGISTRY ---- */
+      const MINI_GAMES = [
+        MemoryMatchGame,
+        FortuneCookieGame,
+        TicTacToeGame,
+        PastelSimonGame,
+        BubblePopGame,
+        RockPaperScissorsGame,
+        WordScrambleGame,
+        CatchHeartsGame
+      ];
+
+      /* ---- GAMES MODULE HUB CONTROLLER ---- */
+      const GamesModule = {
+        id: 'games',
+        icon: 'games',
+        ac: null,
+        mount: null,
+        activeGame: null,
+
+        init() {
+          this.destroy();
+          this.ac = new AbortController();
+        },
+
+        closeActiveGame() {
+          if (this.activeGame && typeof this.activeGame.destroy === 'function') {
+            try { this.activeGame.destroy(); } catch (_) {}
+          }
+          this.activeGame = null;
+        },
+
+        openGame(gameId) {
+          const next = MINI_GAMES.find((g) => g.id === gameId);
+          if (!next) {
+            AppState.activeGameId = null;
+            if (this.mount) this.render(this.mount);
+            return;
+          }
+          this.closeActiveGame();
+          AppState.activeGameId = next.id;
+          AppState.gamesTab = next.id;
+          AudioEngine.unlock();
+          GameHelpers.playSfx('click');
+          Mochi.say(`Opening ${next.title} ${next.emoji} — have fun!`);
+          if (this.mount) this.render(this.mount);
+        },
+
+        backToHub() {
+          this.closeActiveGame();
+          AppState.activeGameId = null;
+          GameHelpers.playSfx('click');
+          if (this.mount) this.render(this.mount);
+        },
+
+        render(mount) {
+          this.mount = mount;
+          const d = dict();
+          mount.replaceChildren();
 
           const header = el('header', { className: 'section-header stagger-in' }, [
             el('div', {}, [
               el('span', { className: 'section-kicker', text: d.gamesKicker }),
               el('h1', { className: 'section-title', text: d.gamesTitle }),
               el('p', { className: 'section-subtitle', text: d.gamesSub })
-            ]),
-            tabBar
+            ])
           ]);
+          mount.appendChild(header);
 
-          mount.append(header, panel);
-          if (AppState.gamesTab === 'memory') this.renderMemoryGame(panel);
-          else this.renderCookieGame(panel);
+          // If a specific mini-game is open, mount only that game cleanly inside the paper panel
+          if (AppState.activeGameId) {
+            const game = MINI_GAMES.find((g) => g.id === AppState.activeGameId);
+            if (game) {
+              const panel = el('section', { className: 'game-panel paper-surface stagger-in', 'aria-label': game.title });
+              mount.appendChild(panel);
+              this.closeActiveGame();
+              this.activeGame = game;
+              try {
+                game.init(panel, () => this.backToHub());
+              } catch (err) {
+                this.closeActiveGame();
+                panel.replaceChildren(el('div', { className: 'game-over-box', role: 'alert' }, [
+                  el('h3', { text: 'Unable to open this game' }),
+                  el('p', { style: { color: 'var(--muted-strong)' }, text: 'Please return to the games shelf and try another cozy game.' }),
+                  (() => {
+                    const b = el('button', { type: 'button', className: 'btn btn-primary', text: '← All Games' });
+                    b.addEventListener('click', () => this.backToHub(), { signal: this.ac.signal });
+                    return b;
+                  })()
+                ]));
+              }
+              return;
+            }
+            AppState.activeGameId = null;
+          }
+
+          // Otherwise render the responsive 8-card game selection grid
+          const grid = el('div', { className: 'games-hub-grid stagger-in', role: 'list', 'aria-label': 'Mini games list' },
+            MINI_GAMES.map((game) => {
+              const card = el('button', {
+                type: 'button',
+                className: 'game-select-card',
+                role: 'listitem',
+                'aria-label': `Play ${game.title}`
+              }, [
+                el('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.45rem' } }, [
+                  el('span', { className: 'game-select-card__emoji', text: game.emoji, 'aria-hidden': 'true' }),
+                  el('h2', { className: 'game-select-card__title', text: game.title }),
+                  el('p', { className: 'game-select-card__desc', text: game.description })
+                ]),
+                el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', width: '100%' } }, [
+                  el('span', { className: 'game-select-card__best', text: game.bestSummary ? game.bestSummary() : 'Ready' }),
+                  el('span', { style: { fontSize: '0.82rem', color: 'var(--ink)', fontWeight: '500' }, text: 'Play →' })
+                ])
+              ]);
+              card.addEventListener('click', () => this.openGame(game.id), { signal: this.ac.signal });
+              return card;
+            })
+          );
+          mount.appendChild(grid);
         },
 
         destroy() {
-          this.clearTimers();
+          // Destroy only the active game — never destroy the shared AudioEngine!
+          this.closeActiveGame();
           if (this.ac) { this.ac.abort(); this.ac = null; }
+          this.mount = null;
         }
       };
 
@@ -5842,6 +9088,7 @@
           if (activeModule && typeof activeModule.destroy === 'function') {
             activeModule.destroy();
           }
+          AudioEngine.destroy();
           Toast.clearAll();
         }
 
@@ -5849,6 +9096,7 @@
           if (initialized) return;
           initialized = true;
 
+          AudioEngine.init();
           buildPersonalisePopover();
           applyTheme(AppState.themeId, false);
           updateChromeCopy();
