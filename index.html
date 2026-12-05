@@ -3084,7 +3084,7 @@
             journalSub: 'Unspool your thoughts on lined cotton paper. Entries stay in memory for this visit only.',
             journalPlaceholderTitle: 'Title today’s page…',
             journalPlaceholderBody: 'Begin with one small thing that made today feel softer…',
-            journalMemoryNote: 'Session memory only — refreshing clears the page.',
+            journalMemoryNote: 'Saved gently in this browser — persists across refreshes.',
             journalPromptBtn: 'Add gentle prompt',
             journalClear: 'Clear page',
             journalConfirmMsg: 'Clear everything written on this page?',
@@ -3156,7 +3156,7 @@
             journalSub: 'Apne khayal warm paper par likho. Yeh sirf is visit ki memory mein rehta hai.',
             journalPlaceholderTitle: 'Aaj ke panne ka naam…',
             journalPlaceholderBody: 'Aaj ki koi ek chhoti si acchi baat se shuru karo…',
-            journalMemoryNote: 'Sirf is session ki memory — refresh karne par page saaf ho jayega.',
+            journalMemoryNote: 'Is browser mein surakshit save hota hai — refresh par bhi rahega.',
             journalPromptBtn: 'Ek prompt do',
             journalClear: 'Page saaf karo',
             journalConfirmMsg: 'Kya aap likha hua sab saaf karna chahte hain?',
@@ -3228,7 +3228,7 @@
             journalSub: 'अपने विचार यहाँ लिखें। यह केवल इस सत्र की मेमोरी में रहता है।',
             journalPlaceholderTitle: 'आज के पन्ने का शीर्षक…',
             journalPlaceholderBody: 'आज की किसी एक सुंदर बात से शुरुआत करें…',
-            journalMemoryNote: 'केवल इस सत्र की मेमोरी — रीफ़्रेश करने पर साफ़ हो जाएगा।',
+            journalMemoryNote: 'इस ब्राउज़र में सुरक्षित सहेजा जाता है — रीफ़्रेश के बाद भी रहेगा।',
             journalPromptBtn: 'विचार संकेत जोड़ें',
             journalClear: 'पन्ना साफ़ करें',
             journalConfirmMsg: 'क्या आप लिखा हुआ सारा टेक्स्ट साफ़ करना चाहते हैं?',
@@ -3300,7 +3300,7 @@
             journalSub: 'Escribe con calma. Tus notas viven solo en la memoria de esta visita.',
             journalPlaceholderTitle: 'Título de hoy…',
             journalPlaceholderBody: 'Empieza con una cosa pequeña que hizo tu día más suave…',
-            journalMemoryNote: 'Solo memoria de sesión — al recargar se limpia.',
+            journalMemoryNote: 'Guardado suavemente en este navegador — se conserva al recargar.',
             journalPromptBtn: 'Añadir idea',
             journalClear: 'Borrar página',
             journalConfirmMsg: '¿Seguro que quieres borrar todo lo escrito?',
@@ -3372,7 +3372,7 @@
             journalSub: 'Déposez vos pensées sur du papier ligné. Les textes restent uniquement en mémoire.',
             journalPlaceholderTitle: 'Titre de votre page…',
             journalPlaceholderBody: 'Commencez par un petit détail qui a adouci votre journée…',
-            journalMemoryNote: 'Mémoire de session uniquement — actualiser efface la page.',
+            journalMemoryNote: 'Enregistré dans ce navigateur — conservé après actualisation.',
             journalPromptBtn: 'Idée d’écriture',
             journalClear: 'Effacer la page',
             journalConfirmMsg: 'Voulez-vous vraiment effacer tout le contenu de cette page ?',
@@ -4398,6 +4398,188 @@
       };
 
       /* ========================================================================
+         3A. VALIDATED LOCAL STORAGE PERSISTENCE (4 STRICT CATEGORIES ONLY)
+         1. Theme & Language  2. Audio Preferences  3. Favourites  4. Journal Draft
+         Gracefully handles unavailable, blocked, full, or corrupted storage.
+         ======================================================================== */
+      const StorageService = (() => {
+        const KEYS = {
+          prefs: 'lt.v1.prefs',
+          audio: 'lt.v1.audio',
+          favourites: 'lt.v1.favourites',
+          journal: 'lt.v1.journal'
+        };
+        const ALLOWED_FAV_TYPES = new Set(['photo', 'track', 'quote']);
+        const DEFAULT_ROUTE_BY_TYPE = { photo: 'moodboard', track: 'music', quote: 'inspiration' };
+        let journalTimer = null;
+
+        function getStorage() {
+          try {
+            if (typeof window === 'undefined' || !window.localStorage) return null;
+            return window.localStorage;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function isPlainObject(val) {
+          return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+        }
+
+        function safeReadJSON(key) {
+          const store = getStorage();
+          if (!store) return null;
+          try {
+            const raw = store.getItem(key);
+            if (raw === null || raw === undefined || raw === '') return null;
+            return JSON.parse(raw);
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function safeWriteJSON(key, value) {
+          const store = getStorage();
+          if (!store) return false;
+          try {
+            store.setItem(key, JSON.stringify(value));
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function catalogHasFavourite(type, id) {
+          if (type === 'photo') return Array.isArray(SITE_DATA.moodboard) && SITE_DATA.moodboard.some((p) => p.id === id);
+          if (type === 'track') return Array.isArray(SITE_DATA.tracks) && SITE_DATA.tracks.some((t) => t.id === id);
+          if (type === 'quote') return Array.isArray(SITE_DATA.quotes) && SITE_DATA.quotes.some((q) => q.id === id);
+          return false;
+        }
+
+        function hydrate(state) {
+          // 1. Theme & Language Preferences
+          const prefs = safeReadJSON(KEYS.prefs);
+          if (isPlainObject(prefs)) {
+            if (typeof prefs.themeId === 'string' && SITE_DATA.themes.some((t) => t.id === prefs.themeId)) {
+              state.themeId = prefs.themeId;
+            }
+            if (typeof prefs.lang === 'string' && Object.prototype.hasOwnProperty.call(SITE_DATA.i18n, prefs.lang)) {
+              state.lang = prefs.lang;
+            }
+          }
+
+          // 2. Audio Preferences
+          const audio = safeReadJSON(KEYS.audio);
+          if (isPlainObject(audio)) {
+            if (typeof audio.audioVolume === 'number' && Number.isFinite(audio.audioVolume)) {
+              state.audioVolume = Math.max(0, Math.min(1, audio.audioVolume));
+            }
+            if (typeof audio.audioMuted === 'boolean') {
+              state.audioMuted = audio.audioMuted;
+            }
+            if (typeof audio.crackleEnabled === 'boolean') {
+              state.crackleEnabled = audio.crackleEnabled;
+            }
+            if (typeof audio.gameSoundEnabled === 'boolean') {
+              state.gameSoundEnabled = audio.gameSoundEnabled;
+            }
+            if (typeof audio.activeTrackId === 'string' && SITE_DATA.tracks.some((t) => t.id === audio.activeTrackId)) {
+              state.activeTrackId = audio.activeTrackId;
+            }
+          }
+
+          // 3. Saved Favourites (photos, tracks, quotes)
+          const favs = safeReadJSON(KEYS.favourites);
+          if (Array.isArray(favs)) {
+            state.favourites.clear();
+            const limit = Math.min(favs.length, 100);
+            for (let i = 0; i < limit; i++) {
+              const entry = favs[i];
+              if (!isPlainObject(entry)) continue;
+              const type = typeof entry.type === 'string' ? entry.type : '';
+              const id = typeof entry.id === 'string' ? entry.id.trim() : '';
+              const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, 160) : '';
+              if (!ALLOWED_FAV_TYPES.has(type) || !id || !title) continue;
+              if (!catalogHasFavourite(type, id)) continue;
+              const subtitle = typeof entry.subtitle === 'string' ? entry.subtitle.slice(0, 160) : '';
+              const route = DEFAULT_ROUTE_BY_TYPE[type];
+              const key = `${type}:${id}`;
+              state.favourites.set(key, { key, type, id, title, subtitle, route });
+            }
+          }
+
+          // 4. Journal Draft
+          const journal = safeReadJSON(KEYS.journal);
+          if (isPlainObject(journal)) {
+            if (typeof journal.title === 'string') {
+              state.journalDraft.title = journal.title.slice(0, 200);
+            }
+            if (typeof journal.body === 'string') {
+              state.journalDraft.body = journal.body.slice(0, 20000);
+            }
+          }
+        }
+
+        function savePrefs() {
+          safeWriteJSON(KEYS.prefs, {
+            themeId: AppState.themeId,
+            lang: AppState.lang
+          });
+        }
+
+        function saveAudio() {
+          safeWriteJSON(KEYS.audio, {
+            audioVolume: AppState.audioVolume,
+            audioMuted: AppState.audioMuted,
+            crackleEnabled: AppState.crackleEnabled,
+            gameSoundEnabled: AppState.gameSoundEnabled,
+            activeTrackId: AppState.activeTrackId
+          });
+        }
+
+        function saveFavourites() {
+          const list = Array.from(AppState.favourites.values()).slice(0, 100).map((item) => ({
+            type: item.type,
+            id: item.id,
+            title: item.title,
+            subtitle: item.subtitle || '',
+            route: item.route || DEFAULT_ROUTE_BY_TYPE[item.type] || 'home'
+          }));
+          safeWriteJSON(KEYS.favourites, list);
+        }
+
+        function saveJournal() {
+          clearTimeout(journalTimer);
+          journalTimer = null;
+          safeWriteJSON(KEYS.journal, {
+            title: String(AppState.journalDraft.title || '').slice(0, 200),
+            body: String(AppState.journalDraft.body || '').slice(0, 20000)
+          });
+        }
+
+        function scheduleJournalSave() {
+          clearTimeout(journalTimer);
+          journalTimer = setTimeout(saveJournal, 250);
+        }
+
+        function flushJournalSave() {
+          if (journalTimer !== null) {
+            saveJournal();
+          }
+        }
+
+        return {
+          hydrate,
+          savePrefs,
+          saveAudio,
+          saveFavourites,
+          saveJournal,
+          scheduleJournalSave,
+          flushJournalSave
+        };
+      })();
+
+      /* ========================================================================
          3B. SHARED WEB AUDIO ENGINE (ORIGINAL SYNTHESIS + SCHEDULER + SFX)
          Owned by AppController; shared cleanly by MusicModule & GamesModule.
          ======================================================================== */
@@ -4541,6 +4723,7 @@
           const clamped = Math.max(0, Math.min(1, Number(value)));
           if (!Number.isFinite(clamped)) return;
           AppState.audioVolume = clamped;
+          StorageService.saveAudio();
           if (ctx && masterGain) {
             masterGain.gain.setTargetAtTime(effectiveGain(), ctx.currentTime, 0.04);
           }
@@ -4552,6 +4735,7 @@
 
         function setMuted(muted) {
           AppState.audioMuted = Boolean(muted);
+          StorageService.saveAudio();
           if (ctx && masterGain) {
             masterGain.gain.setTargetAtTime(effectiveGain(), ctx.currentTime, 0.04);
           }
@@ -4617,6 +4801,7 @@
 
         function setCrackle(enabled) {
           AppState.crackleEnabled = Boolean(enabled);
+          StorageService.saveAudio();
           if (AppState.crackleEnabled && isPlaying) startCrackle();
           else stopCrackle(false);
         }
@@ -4963,6 +5148,7 @@
           isPlaying = true;
           AppState.activeTrackId = valid.id;
           AppState.isTrackPlaying = true;
+          StorageService.saveAudio();
 
           // Optional user-provided royalty-free external MP3 URL with automatic synth fallback
           const externalUrl = typeof valid.src === 'string' ? valid.src.trim() : '';
@@ -5293,6 +5479,7 @@
               text: d.remove,
               onClick: () => {
                 AppState.favourites.delete(item.key);
+                StorageService.saveFavourites();
                 updateBadge();
                 renderDrawer();
                 AppController.refreshActiveModule();
@@ -5312,12 +5499,14 @@
           const key = makeKey(item.type, item.id);
           if (AppState.favourites.has(key)) {
             AppState.favourites.delete(key);
+            StorageService.saveFavourites();
             updateBadge();
             renderDrawer();
             Toast.show(`${dict().remove}: ${item.title}`, 'info', 2200);
             return false;
           }
           AppState.favourites.set(key, { ...item, key });
+          StorageService.saveFavourites();
           updateBadge();
           renderDrawer();
           Toast.show(`${dict().favSaved} ♥ ${item.title}`, 'success', 2400);
@@ -6570,6 +6759,7 @@
           });
           soundBtn.addEventListener('click', () => {
             AppState.gameSoundEnabled = !AppState.gameSoundEnabled;
+            StorageService.saveAudio();
             soundBtn.setAttribute('aria-pressed', String(AppState.gameSoundEnabled));
             soundBtn.textContent = AppState.gameSoundEnabled ? 'Sound: On' : 'Sound: Off';
             if (AppState.gameSoundEnabled) AudioEngine.playSound('click');
@@ -8721,8 +8911,14 @@
             }
           };
 
-          titleInput.addEventListener('input', syncPreviewAndCounts, { signal: this.ac.signal });
-          bodyInput.addEventListener('input', syncPreviewAndCounts, { signal: this.ac.signal });
+          titleInput.addEventListener('input', () => {
+            syncPreviewAndCounts();
+            StorageService.scheduleJournalSave();
+          }, { signal: this.ac.signal });
+          bodyInput.addEventListener('input', () => {
+            syncPreviewAndCounts();
+            StorageService.scheduleJournalSave();
+          }, { signal: this.ac.signal });
 
           const promptBtn = el('button', { type: 'button', className: 'btn btn-secondary', text: d.journalPromptBtn });
           promptBtn.addEventListener('click', () => {
@@ -8731,6 +8927,7 @@
             this.promptIdx += 1;
             bodyInput.value = bodyInput.value.trim() ? `${bodyInput.value.trim()}\n\n${nextPrompt}` : nextPrompt;
             syncPreviewAndCounts();
+            StorageService.saveJournal();
             bodyInput.focus();
           }, { signal: this.ac.signal });
 
@@ -8750,6 +8947,7 @@
               bodyInput.value = '';
               confirmSlot.textContent = '';
               syncPreviewAndCounts();
+              StorageService.saveJournal();
               Toast.show('Page cleared gently.', 'info', 2200);
             }, { signal: this.ac.signal });
 
@@ -8788,6 +8986,7 @@
         },
 
         destroy() {
+          StorageService.flushJournalSave();
           if (this.ac) { this.ac.abort(); this.ac = null; }
         }
       };
@@ -8890,6 +9089,7 @@
         function applyTheme(themeId, announce = false) {
           const theme = SITE_DATA.themes.find((t) => t.id === themeId) || SITE_DATA.themes[0];
           AppState.themeId = theme.id;
+          if (announce) StorageService.savePrefs();
           const root = document.documentElement;
           for (const [prop, val] of Object.entries(theme.vars)) {
             root.style.setProperty(prop, val);
@@ -8930,6 +9130,7 @@
         function setLanguage(code) {
           if (!SITE_DATA.i18n[code] || AppState.lang === code) return;
           AppState.lang = code;
+          StorageService.savePrefs();
           document.documentElement.lang = code === 'hinglish' ? 'en-IN' : code;
           $$('.lang-btn', langPicker).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === code)));
           updateChromeCopy();
@@ -9085,6 +9286,7 @@
 
         function cleanupAll() {
           clearTimeout(transitionTimer);
+          StorageService.flushJournalSave();
           if (activeModule && typeof activeModule.destroy === 'function') {
             activeModule.destroy();
           }
@@ -9096,6 +9298,8 @@
           if (initialized) return;
           initialized = true;
 
+          StorageService.hydrate(AppState);
+          document.documentElement.lang = AppState.lang === 'hinglish' ? 'en-IN' : AppState.lang;
           AudioEngine.init();
           buildPersonalisePopover();
           applyTheme(AppState.themeId, false);
